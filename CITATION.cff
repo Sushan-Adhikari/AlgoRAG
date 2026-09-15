@@ -6,22 +6,21 @@ message: "If you use this software or dataset, please cite it as below."
 type: software
 title: "AlgoRAG: Retrieval-Augmented Generation for Theoretical Computer Science Education"
 authors:
-  - family-names: "Your Last Name"
-    given-names: "Your First Name"
-    orcid: "https://orcid.org/0000-0000-0000-0000"
-    affiliation: "Your University, Department of Computer Science"
-  - family-names: "Coauthor Last Name"
-    given-names: "Coauthor First Name"
-    affiliation: "Affiliated Institution"
+  - family-names: "Adhikari"
+    given-names: "Sushan"
+    orcid: "https://orcid.org/0009-0000-0133-5054"
+    email: "sushan.adhikari2060@gmail.com"
+    affiliation: "Kathmandu University, Department of Computer Science and Engineering"
 repository-code: "https://github.com/Sushan-Adhikari/AlgoRAG"
 abstract: |
   AlgoRAG is a specialized retrieval-augmented generation system for theoretical
   computer science education. It combines DeepSeek V3 with a curated knowledge base
-  of 847 lecture slides, 312 practice problems, and authoritative textbooks to deliver
-  pedagogically sound explanations of algorithm analysis and complexity theory concepts.
-  Our comprehensive evaluation on 179 exam-style questions demonstrates 100% success
-  rate with high pedagogical quality (0.7620), providing step-by-step proofs,
-  complexity analyses, and mathematical reasoning.
+  of 847 lecture slides, 312 practice problems, 156 worked proof templates, and 89
+  complexity worksheets, alongside authoritative textbooks, to deliver pedagogically
+  sound explanations of algorithm analysis and complexity theory concepts.
+  Our comprehensive evaluation on 179 exam-style questions demonstrates a 100%
+  success rate with a pedagogical quality score of 0.7620, providing step-by-step
+  proofs, complexity analyses, and mathematical reasoning.
 keywords:
   - retrieval-augmented generation
   - RAG
@@ -34,20 +33,22 @@ keywords:
   - theoretical computer science
 license: MIT
 version: "1.0.0"
-date-released: "2026-01-03"
-doi: "10.XXXX/XXXXX"  # Add your DOI when available
+date-released: "2026-09-15"
 preferred-citation:
-  type: conference-paper
-  title: "Retrieval-Augmented Generation for Theoretical Computer Science Education: A Comprehensive Evaluation Framework for Algorithm Analysis and Complexity Theory"
+  type: article
+  title: "AlgoRAG: Retrieval-Augmented Generation for Theoretical Computer Science Education"
   authors:
-    - family-names: "Your Last Name"
-      given-names: "Your First Name"
-      orcid: "https://orcid.org/0000-0000-0000-0000"
-    - family-names: "Coauthor Last Name"
-      given-names: "Coauthor First Name"
-  conference:
-    name: "[Conference Name]"
+    - family-names: "Adhikari"
+      given-names: "Sushan"
+      orcid: "https://orcid.org/0009-0000-0133-5054"
+      email: "sushan.adhikari2060@gmail.com"
+      affiliation: "Kathmandu University, Department of Computer Science and Engineering"
   year: 2026
-  # Add more details when paper is accepted:
-  # pages: "XXX-YYY"
-  # doi: "10.XXXX/XXXXX"
+  month: 9
+  journal: "arXiv preprint"
+  doi: "10.48550/arXiv.2609.14572"
+  url: "https://arxiv.org/abs/2609.14572"
+  identifiers:
+    - type: other
+      value: "arXiv:2609.14572"
+      description: "arXiv ID"
