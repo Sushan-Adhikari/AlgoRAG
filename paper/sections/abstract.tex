@@ -1,0 +1,19 @@
+\begin{abstract}
+Retrieval-augmented generation (RAG) is widely proposed to make educational assistants more reliable,
+but whether retrieved course material makes answers to proof-based questions more \emph{correct} is
+rarely tested against matched baselines. We test it on \NQuestions{} exam-style theoretical computer
+science questions with a corpus built from three openly licensed textbooks, eight retrievers (lexical,
+dense, hybrid, with and without mathematical normalization, a pedagogical reranker and a random control), and three
+generators, from a 4-bit model with 2B effective parameters running on a laptop to a large hosted model. Each generator answers
+with the same prompt closed-book, with few-shot examples, with random passages and with retrieved
+passages, and three LLM judges, none from the family of the generator it grades, assess mathematical
+correctness blind to the condition. Retrieval itself works: the full pipeline reaches nDCG@4
+\RetAlgoragNdcg, and normalization measurably helps lexical retrieval. Answers do not improve: no
+retrieval condition significantly raises any generator's correct rate under any judge. For the smallest
+model, retrieval hurts: dense passages lower its fully-correct rate from \GemmaClosedBookCorrect\% to
+\GemmaDenseCorrect\% (Holm-adjusted $p = \GemmaPDenseClosedBook$), under all three judges, and also when the
+passages are judged relevant. Reference-based scores (BLEU, ROUGE, chrF, embedding similarity) barely
+separate correct from incorrect answers (AUROC $\leq$ \AurocRougeL). Every prompt, model response and
+judgment is released, and every number in this paper is regenerated from them by one command.\ifarxiv{}
+This version replaces the evaluation of v1, which had no baselines and did not measure correctness.\fi
+\end{abstract}

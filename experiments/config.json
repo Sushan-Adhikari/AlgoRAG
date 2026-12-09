@@ -1,0 +1,260 @@
+{
+  "schema_version": 2,
+  "frozen_note": "All parameters below were fixed before any V2 generation or judgment was inspected. Changing any value requires a new run directory.",
+  "dataset": {
+    "path": "evaluation/test_datasets/exam_questions/evaluation_dataset.json",
+    "sha256": "FILL_BY_PIPELINE",
+    "unit": "distinct question string (NFC, whitespace-collapsed); duplicate rows are merged and all their references kept"
+  },
+  "corpus": {
+    "chunk_size_words": 200,
+    "chunk_overlap_words": 40
+  },
+  "embedding": {
+    "model": "sentence-transformers/all-mpnet-base-v2",
+    "revision": "e8c3b32edf5434bc2275fc9bab85f82640a19130",
+    "batch_size": 32
+  },
+  "retrieval": {
+    "k": 4,
+    "candidate_depth": 50,
+    "rrf_k": 60,
+    "rerank_pool": 30,
+    "pedagogy_blend": 0.3,
+    "random_seed": 20261208
+  },
+  "generation": {
+    "temperature": 0.0,
+    "max_output_tokens": 900,
+    "seed": 42,
+    "conditions": {
+      "closed_book": {
+        "retriever": null,
+        "few_shot": false
+      },
+      "closed_book_few_shot": {
+        "retriever": null,
+        "few_shot": true
+      },
+      "random_context": {
+        "retriever": "random",
+        "few_shot": false
+      },
+      "bm25": {
+        "retriever": "bm25",
+        "few_shot": false
+      },
+      "dense": {
+        "retriever": "dense",
+        "few_shot": false
+      },
+      "hybrid_math": {
+        "retriever": "hybrid_math",
+        "few_shot": false
+      },
+      "algorag": {
+        "retriever": "algorag",
+        "few_shot": false
+      }
+    },
+    "generators": {
+      "deepseek": {
+        "provider": "openai_compatible",
+        "base_url": "https://api.deepseek.com",
+        "model": "deepseek-flash",
+        "model_note": "DeepSeek-V4.1-Flash per GET /models on 2026-12-08; thinking disabled to match V1's non-reasoning DeepSeek-V3 setting",
+        "api_key_env": "DEEPSEEK_KEY",
+        "extra": {
+          "body": {
+            "thinking": {
+              "type": "disabled"
+            }
+          }
+        },
+        "conditions": [
+          "closed_book",
+          "random_context",
+          "dense",
+          "algorag"
+        ],
+        "extended_conditions": [
+          "closed_book_few_shot",
+          "bm25",
+          "hybrid_math"
+        ],
+        "family": "deepseek"
+      },
+      "gemma": {
+        "provider": "ollama",
+        "model": "gemma4:e2b-it-qat",
+        "num_ctx": 4096,
+        "conditions": [
+          "closed_book",
+          "random_context",
+          "dense",
+          "algorag"
+        ],
+        "extended_conditions": [],
+        "family": "google"
+      },
+      "mistral": {
+        "provider": "openai_compatible",
+        "base_url": "https://openrouter.ai/api/v1",
+        "model": "mistralai/mistral-small-3.2-24b-instruct",
+        "api_key_env": "OPENROUTER_KEY",
+        "model_note": "Mistral Small 3.2 (24B, open weights), a mid-size model between the two other generators; served through OpenRouter, restricted to DeepInfra's FP8 deployment with no fallback to other providers.",
+        "extra": {
+          "body": {
+            "provider": {
+              "order": [
+                "deepinfra/fp8"
+              ],
+              "allow_fallbacks": false,
+              "require_parameters": true
+            }
+          }
+        },
+        "conditions": [
+          "closed_book",
+          "random_context",
+          "dense",
+          "algorag"
+        ],
+        "extended_conditions": [
+          "closed_book_few_shot",
+          "bm25",
+          "hybrid_math"
+        ],
+        "family": "mistral"
+      }
+    }
+  },
+  "judging": {
+    "temperature": 0.0,
+    "answer_scale": "0 incorrect, 1 partially correct, 2 correct",
+    "passage_scale": "0 not useful, 1 topically related, 2 directly useful",
+    "judges": {
+      "openai": {
+        "provider": "openai_compatible",
+        "base_url": "https://api.openai.com/v1",
+        "model": "gpt-5-mini",
+        "api_key_env": "OPENAI_KEY",
+        "max_tokens": 6000,
+        "json_mode": true,
+        "extra": {
+          "omit_temperature": true,
+          "omit_seed": true,
+          "max_tokens_field": "max_completion_tokens",
+          "body": {
+            "reasoning_effort": "low"
+          }
+        },
+        "note": "Primary judge: a third model family, distinct from both generators. gpt-5 models accept only the default temperature, so judge outputs are not deterministic; all raw outputs are archived.",
+        "family": "openai"
+      },
+      "deepseek": {
+        "provider": "openai_compatible",
+        "base_url": "https://api.deepseek.com",
+        "model": "deepseek-flash",
+        "api_key_env": "DEEPSEEK_KEY",
+        "max_tokens": 4000,
+        "json_mode": true,
+        "extra": {
+          "body": {
+            "thinking": {
+              "type": "disabled"
+            }
+          }
+        },
+        "note": "Second judge for Gemma's and Mistral's answers (never grades DeepSeek's own answers, avoiding self-preference) and for all passages.",
+        "family": "deepseek"
+      },
+      "openai_reshuffled": {
+        "provider": "openai_compatible",
+        "base_url": "https://api.openai.com/v1",
+        "model": "gpt-5-mini",
+        "api_key_env": "OPENAI_KEY",
+        "max_tokens": 6000,
+        "json_mode": true,
+        "extra": {
+          "omit_temperature": true,
+          "omit_seed": true,
+          "max_tokens_field": "max_completion_tokens",
+          "body": {
+            "reasoning_effort": "low"
+          }
+        },
+        "note": "Same model and prompt as the primary judge, with the answers presented in a different random order: measures order sensitivity and test-retest consistency of the primary judge.",
+        "shuffle_salt": "reshuffled",
+        "family": "openai"
+      },
+      "haiku": {
+        "provider": "openai_compatible",
+        "base_url": "https://openrouter.ai/api/v1",
+        "model": "anthropic/claude-haiku-5.5",
+        "api_key_env": "OPENROUTER_KEY",
+        "max_tokens": 6000,
+        "json_mode": true,
+        "extra": {
+          "omit_temperature": true,
+          "omit_seed": true,
+          "body": {
+            "provider": {
+              "order": [
+                "anthropic"
+              ],
+              "allow_fallbacks": false
+            },
+            "reasoning": {
+              "effort": "low"
+            }
+          }
+        },
+        "note": "Third judge on all answers and passages: an Anthropic model, a family distinct from every generator (DeepSeek, Google Gemma, Mistral) and from the other judges. Served through OpenRouter, pinned to Anthropic's own endpoint; low reasoning effort to match the primary judge.",
+        "family": "anthropic"
+      }
+    },
+    "primary_answer_judge": "openai",
+    "primary_passage_judge": "openai"
+  },
+  "analysis": {
+    "bootstrap_resamples": 10000,
+    "bootstrap_seed": 7,
+    "primary_contrasts": [
+      [
+        "algorag",
+        "closed_book"
+      ],
+      [
+        "algorag",
+        "dense"
+      ],
+      [
+        "dense",
+        "closed_book"
+      ],
+      [
+        "random_context",
+        "closed_book"
+      ]
+    ],
+    "secondary_contrasts": [
+      [
+        "closed_book_few_shot",
+        "closed_book"
+      ],
+      [
+        "bm25",
+        "dense"
+      ],
+      [
+        "hybrid_math",
+        "dense"
+      ],
+      [
+        "algorag",
+        "hybrid_math"
+      ]
+    ]
+  }
+}

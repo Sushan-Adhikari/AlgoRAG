@@ -1,0 +1,250 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=25mm]{geometry}
+\usepackage{microtype}
+\usepackage{amsmath}
+\usepackage{booktabs}
+\usepackage{xcolor}
+\usepackage{hyperref}
+\hypersetup{
+  colorlinks=true,
+  linkcolor=blue!50!black,
+  urlcolor=blue!50!black,
+  citecolor=blue!50!black,
+  pdftitle={AlgoRAG: A Methodological Correction and Reanalysis},
+  pdfauthor={Sushan Adhikari}
+}
+
+\input{generated/results.tex}
+
+\title{AlgoRAG: Retrieval-Augmented Generation\\
+for Theoretical Computer Science Education\\[0.45em]
+\large A Methodological Correction and Reanalysis}
+\author{Sushan Adhikari\\[0.25em]
+\small Department of Computer Science and Engineering, Kathmandu University\\
+\small Dhulikhel, Nepal}
+\date{December 2026\\[0.3em]\small V2 manuscript draft for author review}
+
+\begin{document}
+\maketitle
+\begin{abstract}
+This revision corrects the evaluation in the original AlgoRAG preprint.
+We reanalyzed \ResponseRows{} archived responses to \UniqueQuestions{}
+distinct question strings. The previous all-zero BLEU result arose from an
+incorrect dictionary key in the reporting code. The rescored outputs
+obtain a corpus BLEU-4 score of \CorpusBleu{} on a 0--1 scale. The previously
+reported semantic measure was normalized word-set overlap, and the reported
+pedagogical score was a four-component text-structure heuristic. All
+\NonemptyResponses{} archived rows contain response text. The archive
+supports descriptive statements about these saved responses and recorded
+runtimes. Mathematical correctness, source support, instructional clarity,
+and student learning remain unmeasured. Checksummed inputs and executable
+analysis reproduce the corrected tables.
+\end{abstract}
+
+\section{Scope of the correction}
+The first AlgoRAG preprint described a retrieval-augmented question-answering
+prototype for algorithms and complexity theory \cite{adhikari2026}. Its
+evaluation treated the presence of text and automatic formatting indicators
+as evidence of instructional quality. Several published descriptions of
+metrics and retrieval features disagree with the released code. This
+revision documents those discrepancies and reanalyzes the stored outputs
+without making new generation requests.
+
+\section{Implementation and provenance}
+
+\paragraph{Retrieval and generation.}
+The released implementation extracts query features with regular expressions
+and dictionaries. Its paper runner calls dense-vector retrieval in Chroma
+and reranks retrieved candidates using vector similarity and rule-based
+features such as topic overlap. The repository configures a pretrained
+\texttt{all-mpnet-base-v2} embedding model. The ingestion code uses
+whitespace-delimited word windows of up to 500 words, with a nominal
+overlap of 50 words. It embeds preprocessed passages while the retriever uses
+the raw query. The generator constructs a prompt from retrieved passages and
+returns model text.
+
+The inspected execution path provides no evidence for a trained mathematical
+entity recognizer, a sparse retrieval branch, an embedding fine-tune, a
+knowledge-graph retrieval step, or formal output validation. A separate
+implementation issue affected topic reranking. Chroma stored topic lists as
+JSON strings, which the reranker could treat as character sets. The saved
+responses provide no estimate of the effect of correcting the decoder.
+
+\paragraph{Evidence preserved in the archive.}
+The original dataset and detailed results agree row by row on question,
+reference answer, and metadata. The response rows preserve answers,
+retrieved-source counts, software flags, and recorded durations. They lack
+the provider response metadata, prompt and context identifiers, and
+index provenance required to reconstruct the original generation run.
+The model snapshot and retrieval configuration for that run therefore
+cannot be confirmed from the saved rows. The checked-out corpus contains
+textbook and slide files whose relationship to the executed index and
+redistribution permissions are unresolved. This revision withdraws the
+version 1 counts for slides, problems, proof templates, and worksheets.
+
+\section{Reanalysis methods}
+
+\paragraph{Analysis unit.}
+Each saved response is scored against the reference on its own historical
+row. To count distinct strings, we normalize Unicode to NFC and collapse
+whitespace while preserving case. This procedure yields \DuplicateGroups{}
+groups of repeated strings, each with two rows. The duplicate ledger points
+to each version of the reference. The reference answers are archival
+comparators with unverified authorship and correctness. Similar problems
+with different strings may still belong to the same problem family.
+
+\paragraph{Lexical metrics.}
+The original runner passed the arguments to its BLEU and ROUGE wrappers in
+reverse order. The BLEU wrapper also requested \texttt{bleu-4} from a
+dictionary keyed by \texttt{BLEU-4}, substituting zero when the lookup
+failed. We recompute corpus BLEU-4 \cite{papineni2002,post2018} with
+SacreBLEU 2.5.1, tokenizer \texttt{13a}, mixed case, exponential smoothing,
+one reference per row, and fixed order four. For the separate arithmetic
+mean of sentence scores, we use the same settings with effective order
+enabled up to four. Both are reported on a 0--1 scale.
+
+We recompute the historical ROUGE-1, ROUGE-2, and ROUGE-L F1 calculations
+\cite{lin2004} with the released tokenizer held fixed for comparability.
+Swapping candidate and reference reversed the historical precision and recall
+denominators. F1 is symmetric, and all archived F1 values reproduce to
+within $10^{-12}$. The quantity formerly labeled semantic similarity is
+$\lvert A\cap R\rvert / \max(\lvert A\rvert,\lvert R\rvert)$, where
+$A$ and $R$ are sets of lowercased, whitespace-separated word types in the
+answer and reference. It is a lexical statistic.
+
+\paragraph{Automatic structure heuristic.}
+The released code computes
+\[
+ H = 0.30\min(1,S/5) + 0.30\min(1,D/5)
+     + 0.15\,\mathbf{1}_{E} + 0.25\min(1,M/10).
+\]
+Here $S$ counts lines that match step or bullet patterns,
+$D$ counts distinct reasoning-marker substrings, $\mathbf{1}_{E}$ indicates
+the presence of any example-marker substring, and $M$ counts matches to
+notation patterns and selected mathematical symbols. A separate proof-pattern
+check and query-term coverage do not enter $H$. These text features can
+be present in incorrect proofs. We withdraw the six-criterion description
+and the percentages reported as though those criteria had been observed.
+
+\paragraph{Recorded operation.}
+We count true software flags and rows containing non-whitespace response
+text. Latency is the recorded total wall time per saved row, which the
+released runner measures across preprocessing, retrieval, generation, and
+scoring. The flag does not enforce the published 240-second criterion or
+verify answer validity. The archive lacks evidence about retries,
+provider-side stop reasons, and the total number of attempts.
+
+\clearpage
+\section{Archival results}
+
+Table~\ref{tab:results} describes the saved rows. The two BLEU statistics round
+to the same value at four decimal places and are computed at different
+aggregation levels. Every archived response has positive smoothed sentence
+BLEU (\PositiveBleuRows{}/\ResponseRows). The previously reported zeros
+cannot inform the suitability of BLEU for proof assessment. Lexical overlap
+describes shared surface forms. The median archived answer has
+\MedianCandidateWords{} whitespace-separated words, while the median
+reference has \MedianReferenceWords{}.
+
+\begin{table}[htbp]
+\centering
+\begin{tabular}{@{}lr@{}}
+\toprule
+Statistic & Archived value \\
+\midrule
+Response rows & \ResponseRows{} \\
+Distinct question strings & \UniqueQuestions{} \\
+Nonempty response texts & \NonemptyResponses{} / \ResponseRows{} \\
+Rows with a true software flag & \RecordedSuccessFlags{} / \ResponseRows{} \\
+Recorded mean wall time (seconds) & \MeanSeconds{} \\
+Recorded median wall time (seconds) & \MedianSeconds{} \\
+Recorded wall time range (seconds) & \MinSeconds{}--\MaxSeconds{} \\
+Corpus BLEU-4 & \CorpusBleu{} \\
+Mean sentence BLEU (maximum order four) & \MeanSentenceBleu{} \\
+Mean ROUGE-1 F1 & \RougeOne{} \\
+Mean ROUGE-2 F1 & \RougeTwo{} \\
+Mean ROUGE-L F1 & \RougeL{} \\
+Mean normalized word-set overlap & \LexicalOverlap{} \\
+Mean automated structure heuristic & \StructureScore{} \\
+Rows with an example-marker match & \ExampleIndicatorRows{} / \ResponseRows{} \\
+Rows at the notation feature ceiling & \MaxNotationRows{} / \ResponseRows{} \\
+\bottomrule
+\end{tabular}
+\caption{Descriptive statistics for the \ResponseRows{} frozen version 1 records.
+The response is the unit of aggregation except for the distinct-question count
+and corpus BLEU-4.}
+\label{tab:results}
+\end{table}
+
+The notation feature reaches its ceiling on every response. Likewise, an
+example-marker match may arise from a word such as \emph{consider} without a
+worked example. These behaviors prevent the feature score from supporting
+the instructional interpretation assigned to it in version 1.
+Table~\ref{tab:topics} gives the two denominators by topic. The imbalance,
+repeat rows, and absence of independent correctness judgments preclude the
+original claims about which topics the system handles best.
+
+\begin{table}[htbp]
+\centering
+\begin{tabular}{@{}lrr@{}}
+\toprule
+Historical topic & Response rows & Distinct strings \\
+\midrule
+\TopicRows
+\bottomrule
+\end{tabular}
+\caption{Counts using the topic labels stored in the version 1 dataset.}
+\label{tab:topics}
+\end{table}
+
+\clearpage
+\section{Limitations and evidence for a new evaluation}
+The study has no matched control, independently verified reference answers,
+or blinded response judgments. Retrieval relevance, answer correctness,
+source support, clarity, and student learning require separate evidence.
+A new evaluation would document corpus permissions and leakage checks,
+review the references, compare retrieval conditions under a common
+generator and decoding configuration, and score mathematical correctness,
+grounding, and clarity separately with independent raters. Student learning
+would require its own study.
+
+\section*{Code and data availability}
+The repository is \url{https://github.com/Sushan-Adhikari/AlgoRAG}.
+The correction source identifies the original Git revision and verifies
+SHA-256 digests for the dataset and detailed responses before analysis.
+The offline command \texttt{python run\_paper\_evaluation.py} exports
+the per-row measurements, aggregate JSON, duplicate ledger, and the
+\LaTeX{} macros used in this manuscript. The replay requires the
+dependencies in \texttt{requirements\_replay.txt}, and it uses the saved
+dataset and answers without loading the corpus, an index, or a model.
+The copyright and provenance inventory records the outstanding reviews
+for the historical materials.
+
+\begin{thebibliography}{9}
+\bibitem{adhikari2026}
+Sushan Adhikari.
+\newblock AlgoRAG: Retrieval-Augmented Generation for Theoretical Computer Science Education.
+\newblock arXiv:2609.14572v1, 2026.
+\newblock \url{https://arxiv.org/abs/2609.14572v1}.
+
+\bibitem{lin2004}
+Chin-Yew Lin.
+\newblock ROUGE: A Package for Automatic Evaluation of Summaries.
+\newblock In \emph{Text Summarization Branches Out}, pages 74--81, 2004.
+\newblock \url{https://aclanthology.org/W04-1013/}.
+
+\bibitem{papineni2002}
+Kishore Papineni, Salim Roukos, Todd Ward, and Wei-Jing Zhu.
+\newblock BLEU: A Method for Automatic Evaluation of Machine Translation.
+\newblock In \emph{Proceedings of ACL}, pages 311--318, 2002.
+\newblock \url{https://aclanthology.org/P02-1040/}.
+
+\bibitem{post2018}
+Matt Post.
+\newblock A Call for Clarity in Reporting BLEU Scores.
+\newblock In \emph{Proceedings of WMT}, pages 186--191, 2018.
+\newblock \url{https://aclanthology.org/W18-6319/}.
+\end{thebibliography}
+\end{document}

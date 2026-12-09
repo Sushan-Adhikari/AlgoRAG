@@ -1,0 +1,174 @@
+% All numbers are macros from paper/generated/macros.tex (python -m algorag.analysis).
+
+\subsection{RQ1: Retrieval quality}\label{sec:rq1}
+\Cref{tab:retrieval,fig:retrieval} report passage usefulness for all \NRetrievalJudged{} questions. The random
+control retrieves a directly useful passage for only \RetRandomSuccess\% of questions
+(nDCG@4 \RetRandomNdcg), which confirms that the judge discriminates. Lexical BM25 is the weakest
+real retriever (nDCG@4 \RetBmTwoFiveNdcg). Dense retrieval is much stronger (\RetDenseNdcg). Fusing
+the two (\RetHybridNdcg) is not better than dense alone ($\Delta = \RetDiffHybridDense$).
+
+\paragraph{Ablations.}
+Mathematical normalization helps the lexical component: it raises nDCG@4 by \RetDiffBmTwoFiveMathBmTwoFive{}
+for BM25 and by \RetDiffHybridMathHybrid{} for the hybrid, and both intervals exclude zero
+(\cref{tab:retrieval_contrasts,fig:ablation}). For dense retrieval the gain is smaller (\RetDiffDenseMathDense) and
+its interval includes zero, consistent with an encoder that already maps notational variants
+close together. The pedagogical reranker adds \RetDiffAlgoragHybridMath{} over hybrid + normalization,
+which is not distinguishable from zero. The full AlgoRAG pipeline has the highest point estimate
+(nDCG@4 \RetAlgoragNdcg, success@4 \RetAlgoragSuccess\%), but its advantage over plain dense retrieval
+(\RetDiffAlgoragDense) is within the noise.
+
+\paragraph{Other judges.}
+DeepSeek-V4.1-Flash and Claude Haiku~5.5 graded the same \RetRobustDeepseekN{} passage pools
+independently (quadratic $\kappa$ with the primary judge \PassAgreeDeepseekKappaQ{} and
+\PassAgreeHaikuKappaQ{} over \PassAgreeDeepseekN{} passages; \cref{fig:retrieval}). Both stricter judges
+give lower absolute scores, but AlgoRAG ranks first and BM25 and random last under all three, and the
+middle of the ranking moves only among retrievers whose differences are null. The gains from
+normalization replicate under both judges, for BM25 (\RetRobustDeepseekDiffBmTwoFiveMathBmTwoFive{} and
+\RetRobustHaikuDiffBmTwoFiveMathBmTwoFive) and for the hybrid
+(\RetRobustDeepseekDiffHybridMathHybrid{} and \RetRobustHaikuDiffHybridMathHybrid), and normalization of the
+dense retriever stays null under all three. Two small advantages of the full pipeline depend on the
+judge (\cref{fig:ablation}). AlgoRAG's advantage over plain dense retrieval excludes zero only under
+DeepSeek (\RetRobustDeepseekDiffAlgoragDense{} [\RetRobustDeepseekDiffAlgoragDenseLo,
+\RetRobustDeepseekDiffAlgoragDenseHi]), and the reranker's gain over hybrid + normalization only under
+Haiku (\RetRobustHaikuDiffAlgoragHybridMath{} [\RetRobustHaikuDiffAlgoragHybridMathLo,
+\RetRobustHaikuDiffAlgoragHybridMathHi]). We therefore call the full pipeline at least as good as the
+best alternatives, not better.
+
+These null effects do not come from inert components: each ablation changes the top four passages
+for most questions (\cref{tab:ablation}). For example, normalization changes the top-4 set of the
+hybrid retriever for \AblHybridHybridMathChanged{} of \NQuestions{} questions, and reranking changes
+it for \AblHybridMathAlgoragChanged.
+
+\begin{table*}[t]
+\centering\small
+\caption{RQ1: usefulness of the top four passages, judged on a 0/1/2 scale for \NRetrievalJudged{}
+questions. P@4: share of passages rated directly useful; success@4: at least one directly useful
+passage; nDCG@4 uses gains $2^g-1$ and the pooled judgments as ideal. 95\% bootstrap intervals over
+questions in brackets.}\label{tab:retrieval}
+\input{generated/table_retrieval.tex}
+\end{table*}
+
+\begin{figure}[t]
+\centering
+\includegraphics{generated/fig_retrieval.pdf}
+\caption{RQ1: nDCG@4 of each retriever under the primary judge and the second and third judges, with
+95\% bootstrap intervals over questions.}\label{fig:retrieval}
+\end{figure}
+
+\begin{figure}[t]
+\centering
+\includegraphics{generated/fig_ablation.pdf}
+\caption{Paired differences in nDCG@4 for the pre-specified retriever comparisons under each judge
+(95\% bootstrap intervals). An interval that crosses zero is not distinguishable from no
+effect.}\label{fig:ablation}
+\end{figure}
+
+\begin{table}[t]
+\centering\small
+\caption{Paired differences in nDCG@4 between retrievers (bootstrap 95\% intervals).}\label{tab:retrieval_contrasts}
+\resizebox{\columnwidth}{!}{\input{generated/table_retrieval_contrasts.tex}}
+\end{table}
+
+\begin{table}[t]
+\centering\small
+\caption{How much each change alters what the generator sees: number of questions (of \NQuestions)
+whose top-4 set changes, and mean Jaccard overlap of the two sets.}\label{tab:ablation}
+\resizebox{\columnwidth}{!}{\input{generated/table_ablation_sensitivity.tex}}
+\end{table}
+
+\subsection{RQ2: Answer correctness}\label{sec:rq2}
+\input{sections/results_rq2}
+
+\subsection{RQ3: Do automatic scores track correctness?}\label{sec:validity}
+Over the \NValidityAnswers{} judged answers, the reference-based scores separate fully correct from
+other answers barely better than chance (\cref{tab:validity,fig:validity}): AUROC is \AurocBleuFour{} for BLEU-4,
+\AurocRougeL{} for ROUGE-L, \AurocChrf{} for chrF, and \AurocEmbeddingCosine{} for embedding cosine
+similarity\ifarxiv{}, the measure v1 mislabelled\fi. The structure heuristic\ifarxiv{} of v1\fi{} (\AurocVOneHeuristic) is no better
+than chance. Answer length is weakly \emph{inversely} related to correctness (\AurocWords). Only the
+judge-applied six-criterion rubric tracks correctness (\AurocRubricSix), and it is applied by the same judge
+in the same response, so part of that association is shared judgment rather than independent
+evidence. Reference-overlap metrics and structure heuristics should therefore not be
+read as measures of answer quality for this task.
+
+\begin{table}[t]
+\centering\small
+\caption{RQ3: how well automatic scores separate judged-correct answers from the rest (AUROC; 0.5 is
+chance) and their rank correlation with the 0/1/2 grade (Spearman $\rho$), over \NValidityAnswers{}
+answers. Reference-based scores take the best of the available references.}\label{tab:validity}
+\resizebox{\columnwidth}{!}{\input{generated/table_metric_validity.tex}}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics{generated/fig_validity.pdf}
+\caption{RQ3: AUROC of each automatic score for separating fully correct answers from the rest, with
+95\% intervals from a bootstrap that resamples questions. The dashed line marks chance
+(0.5).}\label{fig:validity}
+\end{figure}
+
+\subsection{How reliable are the judges?}\label{sec:reliability}
+\paragraph{Agreement.}
+On the same answers, the primary judge and Claude Haiku~5.5 give the same grade to \AgreeHaikuExact\% of
+\AgreeHaikuN{} answers (quadratic $\kappa = \AgreeHaikuKappaQ$; $\kappa = \AgreeHaikuKappaBin$ for fully
+correct versus not), and the primary judge and DeepSeek-V4.1-Flash to \AgreeDeepseekExact\% of
+\AgreeDeepseekN{} answers (quadratic $\kappa = \AgreeDeepseekKappaQ$; binary $\kappa = \AgreeDeepseekKappaBin$).
+Almost all disagreements are between adjacent grades, and most are answers the primary judge rates fully
+correct and the other judge only partially correct (\cref{fig:judges}): both other judges are stricter for
+every generator and condition, though not by the same amount, so their absolute rates are lower and
+every comparison uses one judge's grades throughout. Only \AgreeHaikuUnparsed{} Haiku
+response (one question's four Gemma answers) did not follow the required output format and is excluded;
+every other response of every judge was parsed.
+
+\paragraph{Consistency and order.}
+Re-grading all \AgreeOpenaiReshuffledN{} answers with the answers of each question in a new random
+order, the primary judge repeats its own grade for \AgreeOpenaiReshuffledExact\% (quadratic
+$\kappa = \AgreeOpenaiReshuffledKappaQ$), and its passage grades are similarly stable ($\kappa =
+\PassAgreeOpenaiReshuffledKappaQ$ over \PassAgreeOpenaiReshuffledN{} re-graded passages). The re-run
+reproduces the main result: Gemma's dense drop is \RobustOpenaiReshuffledGemmaDiffDenseClosedBook{} points
+[\RobustOpenaiReshuffledGemmaDiffDenseClosedBookLo, \RobustOpenaiReshuffledGemmaDiffDenseClosedBookHi]
+(Holm-adjusted $p = \RobustOpenaiReshuffledGemmaPDenseClosedBook$), and no contrast of the other two
+generators is significant. Within a request,
+an answer's position does not predict its grade: the fully-correct rate by position ranges from
+\PosDeepseekMin\% to \PosDeepseekMax\% for DeepSeek ($\chi^2$ test of independence, $p = \PosDeepseekP$),
+\PosMistralMin\% to \PosMistralMax\% for Mistral ($p = \PosMistralP$) and \PosGemmaMin\% to
+\PosGemmaMax\% for Gemma ($p = \PosGemmaP$).
+
+\paragraph{Do the conclusions depend on the judge?}
+We recomputed every comparison under each judge's grades (\cref{fig:robustness}). The main findings
+hold under all of them. For Gemma, dense passages lower the fully-correct rate under DeepSeek
+(\RobustDeepseekGemmaDiffDenseClosedBook{} points, Holm-adjusted $p = \RobustDeepseekGemmaPDenseClosedBook$)
+and under Haiku (\RobustHaikuGemmaDiffDenseClosedBook, $p = \RobustHaikuGemmaPDenseClosedBook$); under Haiku,
+AlgoRAG (\RobustHaikuGemmaDiffAlgoragClosedBook, $p = \RobustHaikuGemmaPAlgoragClosedBook$) and random
+passages (\RobustHaikuGemmaDiffRandomContextClosedBook, $p = \RobustHaikuGemmaPRandomContextClosedBook$) do
+so significantly as well. For DeepSeek and Mistral, no pre-specified contrast is significant under any
+judge, and no retrieval condition raises any generator's rate significantly under any judge. One
+exploratory pattern depends on the judge: for Mistral, hybrid + normalization beats plain dense
+retrieval under DeepSeek (\RobustDeepseekMistralDiffHybridMathDense{} points
+[\RobustDeepseekMistralDiffHybridMathDenseLo, \RobustDeepseekMistralDiffHybridMathDenseHi]) and Haiku
+(\RobustHaikuMistralDiffHybridMathDense{} [\RobustHaikuMistralDiffHybridMathDenseLo,
+\RobustHaikuMistralDiffHybridMathDenseHi]) but not under the primary judge
+(\MistralDiffHybridMathDense); it is unadjusted and we do not interpret it.
+
+\begin{figure*}[t]
+\centering
+\includegraphics{generated/fig_robustness.pdf}
+\caption{The four pre-specified contrasts of each generator, recomputed under every judge that graded
+it (DeepSeek's answers are never graded by DeepSeek). Paired bootstrap 95\% intervals over questions;
+horizontal scales differ between panels.}\label{fig:robustness}
+\end{figure*}
+
+\begin{figure}[t]
+\centering
+\includegraphics{generated/fig_judges.pdf}
+\caption{Grades of the primary judge (rows) against each other judge (columns) on the same answers.
+Cells count answers; the diagonal is exact agreement.}\label{fig:judges}
+\end{figure}
+
+\subsection{Reference audit}\label{sec:refaudit}
+The primary judge flagged the reference answer of \NRefFlagged{} questions as possibly wrong. We
+checked each by hand (\cref{app:refaudit}). Of these, \NRefError{} contain a substantive mathematical error,
+such as an off-by-one threshold, a wrong numerical answer, an invalid reduction, or a proof step
+that does not establish the claimed bound. \NRefMinor{} reach the right conclusion through an
+imprecise step, and the remaining \NRefFalseAlarm{} flags were not confirmed. The judge was told the references were
+unverified and graded against the mathematics, not the reference text. Each finding, with the
+correct answer, is released in \texttt{experiments/reference\_audit.json}.

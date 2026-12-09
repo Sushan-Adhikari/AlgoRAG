@@ -1,0 +1,21 @@
+% Generated; do not edit.
+\begin{tabular}{p{0.24\linewidth}lp{0.56\linewidth}}
+\toprule
+Question & Verdict & Finding \\
+\midrule
+For T(n)=2\textsuperscript{n}, when does T(n) $>$ 10\textsuperscript{6}? & error & Off by one: 2\textsuperscript{19} $<$ 10\textsuperscript{6} $<$ 2\textsuperscript{20}, so T(n) $>$ 10\textsuperscript{6} exactly for n $\geq$ 20; the reference says n $>$ 20. \\
+Classify Graph Coloring problem & error & States that 4-coloring of planar graphs is NP-complete; by the Four Color Theorem every planar graph is 4-colorable, so that problem is trivial. Planar 3-coloring is the NP-complete case. \\
+Find n such that n log n $>$ 1000 & error & With the natural log used in the reference, 191 ln 191 = 1003.2 $>$ 1000 and 190 ln 190 = 996.9, so the smallest n is 191, not 200 (with log base 2 it is 141). \\
+Classify Hamiltonian Path: NP, NP-Complete, P? & error & The reduction is invalid: adding two vertices adjacent to all others does not map Hamiltonian Cycle to Hamiltonian Path. The standard reduction splits a vertex v into v and v' and attaches new degree-1 vertices to each. \\
+Classify Dominating Set problem & error & Invalid reduction: it maps a vertex cover to a dominating set of the same graph, which fails for isolated vertices and gives no converse (a dominating set need not be a vertex cover). The standard reduction adds, for each edge uv, a new vertex adjacent to u and v. \\
+Prove n! = $\Omega$(n\textsuperscript{n/2}) & error & The Stirling argument is valid, but the 'more precise' step only shows n! $\geq$ (n/2)\textsuperscript{n/2} = n\textsuperscript{n/2} / 2\textsuperscript{n/2}, which is not $\Omega$(n\textsuperscript{n/2}). Pairing k(n + 1 - k) $\geq$ n gives n! $\geq$ n\textsuperscript{n/2}. \\
+For merge sort, when is n log n $>$ n\textsuperscript{2}? & minor & Correct conclusion (never, for n $\geq$ 1), but claims log n = n at n = 1 (log 1 = 0) and adds an unnecessary n $>$ 4 condition; the question itself is ill-posed. \\
+Prove NP-completeness of Hamiltonian Cycle & minor & Correct claim and the standard source problem (Vertex Cover), but the reduction is only named: no gadget construction, no use of k, and neither direction of the equivalence is shown. \\
+Analyze crossover point for O(n) vs O(n log n) & minor & Correct derivation (log n = c1/c2, so n = 2\textsuperscript{100} for c1 = 100, c2 = 1, base-2 log); the strict inequality n $<$ n log n needs n $>$ 2 for base 2, not n $>$ 1. \\
+D\&C analysis for finding kth order statistic & minor & Correct conclusion (expected $\Theta$(n)); modelling the expected cost by T(n) = T(n/2) + O(n) is a heuristic, not the expected-time analysis. \\
+BFS for finding number of islands in grid & minor & Time bound O(mn) is correct; the O(min(m, n)) bound on the BFS queue is not generally valid (the frontier can be $\Theta$(m + n)). \\
+Use Master Theorem for Karatsuba algorithm & not confirmed & Reference is correct: a = 3, b = 2, f(n) = $\Theta$(n) = O(n\textsuperscript{log2 3 - eps}), so Case 1 gives $\Theta$(n\textsuperscript{log2 3}). Flag not confirmed. \\
+Asymptotic bounds for sum\textsubscript{i=1}\textsuperscript{n} i\textsuperscript{2} & not confirmed & Closed form and both bounds hold: for n $\geq$ 1, n\textsuperscript{3}/6 $\leq$ n\textsuperscript{3}/3 $\leq$ (2n\textsuperscript{3} + 3n\textsuperscript{2} + n)/6 $\leq$ n\textsuperscript{3}. Flag not confirmed. \\
+Classify Partition problem & not confirmed & Flag not confirmed: the reduction S' = S + \{2T - t, T + t\} from Subset Sum is the standard correct one. \\
+\bottomrule
+\end{tabular}

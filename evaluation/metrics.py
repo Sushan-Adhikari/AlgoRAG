@@ -1,17 +1,13 @@
 """
-Evaluation Metrics for AlgoRAG Research Paper
+Lexical overlap metrics and historical text-structure heuristics for AlgoRAG.
 
-Implements:
-- BLEU score for answer quality
-- ROUGE-L for recall-oriented evaluation
-- Pedagogical quality metrics
-- Relevance scoring
-- Proof completeness metrics
-- Mathematical correctness detection
+The lexical and pattern-based measures have no correctness labels.
 """
 
 import re
-import json
+from dataclasses import dataclass
+from functools import lru_cache
+from math import isfinite
 from typing import List, Dict, Tuple, Any
 from collections import Counter
 import numpy as np
@@ -34,46 +30,11 @@ class EvaluationMetrics:
     # ==================== BLEU Score ====================
 
     def compute_bleu(self, reference: str, candidate: str, max_n: int = 4) -> Dict[str, float]:
-        """
-        Compute BLEU score (Bilingual Evaluation Understudy).
-
-        Standard metric for machine translation, adapted for educational QA.
-        Reports BLEU-1, BLEU-2, BLEU-3, BLEU-4.
-
-        Args:
-            reference: Ground truth answer
-            candidate: Generated answer
-            max_n: Maximum n-gram order (default: 4)
-
-        Returns:
-            Dictionary with BLEU-1 through BLEU-4 scores
-        """
-        ref_tokens = self._tokenize(reference)
-        cand_tokens = self._tokenize(candidate)
-
-        scores = {}
-
-        # Brevity penalty
-        bp = self._brevity_penalty(ref_tokens, cand_tokens)
-
-        # Compute n-gram precision for n=1 to max_n
-        precisions = []
-        for n in range(1, max_n + 1):
-            precision = self._ngram_precision(ref_tokens, cand_tokens, n)
-            precisions.append(precision)
-
-            # BLEU-n is geometric mean of precisions up to n
-            if precision > 0:
-                bleu_n = bp * np.exp(np.mean([np.log(p) for p in precisions if p > 0]))
-            else:
-                bleu_n = 0.0
-
-            scores[f'BLEU-{n}'] = round(bleu_n, 4)
-
-        # Overall BLEU (BLEU-4)
-        scores['BLEU'] = scores[f'BLEU-{max_n}']
-
-        return scores
+        """Compatibility interface for case-sensitive, effective-order sentence BLEU."""
+        if not 1 <= max_n <= 4:
+            raise ValueError("max_n must be between 1 and 4")
+        scores = {f"BLEU-{n}": sentence_bleu(candidate, reference, n) for n in range(1, max_n + 1)}
+        return {**scores, "BLEU": scores[f"BLEU-{max_n}"]}
 
     def _tokenize(self, text: str) -> List[str]:
         """Tokenize text, preserving mathematical notation."""
@@ -89,48 +50,13 @@ class EvaluationMetrics:
 
         return tokens
 
-    def _ngram_precision(self, ref_tokens: List[str], cand_tokens: List[str], n: int) -> float:
-        """Compute modified n-gram precision."""
-        ref_ngrams = self._get_ngrams(ref_tokens, n)
-        cand_ngrams = self._get_ngrams(cand_tokens, n)
-
-        if not cand_ngrams:
-            return 0.0
-
-        # Count matches (with clipping)
-        matches = 0
-        for ngram in cand_ngrams:
-            matches += min(cand_ngrams[ngram], ref_ngrams.get(ngram, 0))
-
-        return matches / sum(cand_ngrams.values())
-
-    def _get_ngrams(self, tokens: List[str], n: int) -> Counter:
-        """Extract n-grams from token list."""
-        ngrams = []
-        for i in range(len(tokens) - n + 1):
-            ngrams.append(tuple(tokens[i:i+n]))
-        return Counter(ngrams)
-
-    def _brevity_penalty(self, ref_tokens: List[str], cand_tokens: List[str]) -> float:
-        """Compute brevity penalty for BLEU."""
-        c = len(cand_tokens)
-        r = len(ref_tokens)
-
-        if c > r:
-            return 1.0
-        elif c == 0:
-            return 0.0
-        else:
-            return np.exp(1 - r / c)
-
     # ==================== ROUGE Score ====================
 
     def compute_rouge_l(self, reference: str, candidate: str) -> Dict[str, float]:
         """
         Compute ROUGE-L (Longest Common Subsequence).
 
-        Measures recall-oriented quality, important for ensuring
-        coverage of key educational concepts.
+        Measures token-sequence overlap using the historical tokenizer.
 
         Args:
             reference: Ground truth answer
@@ -347,7 +273,10 @@ class EvaluationMetrics:
 
         # Source quality (average similarity of retrieved docs)
         if retrieved_docs:
-            avg_similarity = np.mean([doc.get('similarity', 0) for doc in retrieved_docs])
+            avg_similarity = np.mean([
+                doc['similarity_score'] if 'similarity_score' in doc else doc.get('similarity', 0)
+                for doc in retrieved_docs
+            ])
             metrics['avg_source_similarity'] = round(avg_similarity, 4)
 
             # Pedagogical score from sources
@@ -544,20 +473,74 @@ def quick_evaluate(reference: str, generated: str) -> Dict[str, float]:
 # ==================== Standalone Wrapper Functions ====================
 # These functions are used by the research evaluation script
 
+@lru_cache(maxsize=4)
+def _bleu_metric(max_order: int, *, effective_order: bool):
+    from sacrebleu.metrics import BLEU
+
+    return BLEU(
+        lowercase=False,
+        tokenize="13a",
+        smooth_method="exp",
+        effective_order=effective_order,
+        max_ngram_order=max_order,
+    )
+
+
+def sentence_bleu(candidate: str, reference: str, max_order: int = 4) -> float:
+    """Return SacreBLEU on [0, 1], using exponential smoothing and effective order."""
+    if not 1 <= max_order <= 4:
+        raise ValueError("max_order must be between 1 and 4")
+    score = _bleu_metric(max_order, effective_order=True).sentence_score(candidate, [reference]).score
+    return _unit_bleu(score)
+
+
+def _unit_bleu(score: float) -> float:
+    if not isfinite(score) or not 0 <= score <= 100 + 1e-12:
+        raise ValueError(f"Invalid SacreBLEU score: {score}")
+    return min(100.0, score) / 100
+
+
 def compute_bleu_score(generated: str, reference: str) -> float:
-    """
-    Compute BLEU-4 score.
+    """Return sentence BLEU with maximum order four, candidate first."""
+    return sentence_bleu(generated, reference)
 
-    Args:
-        generated: Generated answer
-        reference: Reference answer
 
-    Returns:
-        BLEU-4 score (0-1)
-    """
-    evaluator = EvaluationMetrics()
-    result = evaluator.compute_bleu(reference, generated, max_n=4)
-    return result.get('bleu-4', 0.0)
+def corpus_bleu(candidates: List[str], references: List[str]) -> Tuple[float, str]:
+    """Score aligned single-reference pairs with fixed-order corpus BLEU."""
+    if not candidates or len(candidates) != len(references):
+        raise ValueError("Corpus BLEU requires aligned, non-empty candidate and reference lists")
+    metric = _bleu_metric(4, effective_order=False)
+    score = metric.corpus_score(candidates, [references]).score
+    return _unit_bleu(score), str(metric.get_signature())
+
+
+def lexical_set_overlap_max(candidate: str, reference: str) -> float:
+    """Shared lowercased whitespace-separated word types over the larger set."""
+    candidate_words = set(candidate.lower().split())
+    reference_words = set(reference.lower().split())
+    denominator = max(len(candidate_words), len(reference_words))
+    return len(candidate_words & reference_words) / denominator if denominator else 0.0
+
+
+@dataclass(frozen=True)
+class AnswerOverlap:
+    sentence_bleu_max_order_4: float
+    rouge_1_f1: float
+    rouge_2_f1: float
+    rouge_l_f1: float
+    lexical_set_overlap_max: float
+
+
+def score_answer_overlap(*, candidate: str, reference: str) -> AnswerOverlap:
+    """Compute the lexical measurements reported by the archival replay."""
+    rouge = compute_rouge_scores(candidate, reference)
+    return AnswerOverlap(
+        sentence_bleu_max_order_4=sentence_bleu(candidate, reference),
+        rouge_1_f1=rouge["rouge1_f"],
+        rouge_2_f1=rouge["rouge2_f"],
+        rouge_l_f1=rouge["rougeL_f"],
+        lexical_set_overlap_max=lexical_set_overlap_max(candidate, reference),
+    )
 
 
 def compute_rouge_scores(generated: str, reference: str) -> Dict[str, float]:
@@ -618,35 +601,11 @@ def compute_rouge_scores(generated: str, reference: str) -> Dict[str, float]:
 
 
 def compute_bertscore(generated_list: List[str], reference_list: List[str]) -> Dict[str, List[float]]:
-    """
-    Compute BERTScore (placeholder - requires bert-score package).
+    """Compute BERTScore, raising if the optional dependency is unavailable."""
+    from bert_score import score
 
-    Args:
-        generated_list: List of generated answers
-        reference_list: List of reference answers
-
-    Returns:
-        Dictionary with precision, recall, f1 lists
-    """
-    # BERTScore requires the bert-score package which is heavy
-    # For now, return placeholder values
-    # To use real BERTScore: pip install bert-score
-    try:
-        from bert_score import score
-        P, R, F1 = score(generated_list, reference_list, lang='en', verbose=False)
-        return {
-            'precision': P.tolist(),
-            'recall': R.tolist(),
-            'f1': F1.tolist()
-        }
-    except ImportError:
-        # Return placeholder if bert-score not installed
-        n = len(generated_list)
-        return {
-            'precision': [0.0] * n,
-            'recall': [0.0] * n,
-            'f1': [0.0] * n
-        }
+    precision, recall, f1 = score(generated_list, reference_list, lang="en", verbose=False)
+    return {"precision": precision.tolist(), "recall": recall.tolist(), "f1": f1.tolist()}
 
 
 def compute_pedagogical_quality(question: str, answer: str, retrieved_docs: List[Dict]) -> Dict[str, float]:

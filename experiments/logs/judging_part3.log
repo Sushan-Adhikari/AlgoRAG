@@ -1,0 +1,25 @@
+[2026-12-08T18:16:44Z] full test-retest: primary judge re-grades every answer batch in a new random order
+=== pass 1: judge-answers --judge openai_reshuffled --workers 6 (2026-12-08T18:16:44Z)
+judge answers openai_reshuffled: 25/510 done, 0 failed
+judge answers openai_reshuffled: 50/510 done, 0 failed
+judge answers openai_reshuffled: 75/510 done, 0 failed
+judge answers openai_reshuffled: 100/510 done, 0 failed
+judge answers openai_reshuffled: 125/510 done, 0 failed
+judge answers openai_reshuffled: 150/510 done, 0 failed
+judge answers openai_reshuffled: 175/510 done, 0 failed
+judge answers openai_reshuffled: 200/510 done, 0 failed
+judge answers openai_reshuffled: 225/510 done, 0 failed
+judge answers openai_reshuffled: 250/510 done, 0 failed
+judge answers openai_reshuffled: 275/510 done, 0 failed
+judge answers openai_reshuffled: 300/510 done, 0 failed
+judge answers openai_reshuffled: 325/510 done, 0 failed
+judge answers openai_reshuffled: 350/510 done, 0 failed
+judge answers openai_reshuffled: 375/510 done, 0 failed
+judge answers openai_reshuffled: 400/510 done, 0 failed
+judge answers openai_reshuffled: 425/510 done, 0 failed
+judge answers openai_reshuffled: 450/510 done, 0 failed
+judge answers openai_reshuffled: 475/510 done, 0 failed
+judge answers openai_reshuffled: 500/510 done, 0 failed
+judge answers openai_reshuffled: 510/510 done, 0 failed
+last: judge answers openai_reshuffled: 510/510 done, 0 failed
+=== complete

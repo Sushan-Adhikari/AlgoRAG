@@ -1,0 +1,15 @@
+\begin{center}\small\begin{tabular}{lrrrr}\toprule
+Stage & Requests & Prompt tokens & Output tokens & Cost (USD) \\\midrule
+Generation, DeepSeek-V4.1-Flash & 1,233 & 1,402,765 & 409,948 & 0.42 \\
+Generation, Gemma 4 E2B (4-bit, local) & 687 & 797,328 & 364,589 & 0 (local) \\
+Generation, Mistral Small 3.2 (24B) & 1,202 & 1,417,319 & 438,197 & 0.19 \\
+Answer judging, gpt-5-mini & 510 & 1,574,200 & 505,793 & 1.40 \\
+Passage judging, gpt-5-mini & 170 & 906,321 & 97,290 & 0.42 \\
+Answer judging, DeepSeek-V4.1-Flash & 340 & 1,005,577 & 194,007 & 0.27 \\
+Passage judging, DeepSeek-V4.1-Flash & 170 & 898,679 & 18,669 & 0.15 \\
+Answer judging, gpt-5-mini, reshuffled re-run & 510 & 1,574,200 & 501,942 & 1.40 \\
+Passage judging, gpt-5-mini, reshuffled re-run & 30 & 170,310 & 18,136 & 0.08 \\
+Answer judging, Claude Haiku 5.5 & 510 & 2,264,265 & 885,107 & 0.67 \\
+Passage judging, Claude Haiku 5.5 & 170 & 1,268,250 & 35,051 & 0.14 \\
+\bottomrule\end{tabular}\end{center}
+Counts include every successful request made, including runs superseded when the corpus was rebuilt or a setting changed. OpenRouter costs (Mistral, Claude) are the amounts billed per request; DeepSeek and OpenAI costs use the providers' published prices at run time (DeepSeek off-peak rates: no DeepSeek request completed in a peak-price window). Per-request token counts and latencies are archived with each response.

@@ -1,0 +1,94 @@
+{
+  "reviewed_by": "manual check of every reference flagged by the primary judge",
+  "verdicts": [
+    "error: substantive mathematical error",
+    "minor: correct conclusion with an imprecise or unsupported step",
+    "correct: flag not confirmed"
+  ],
+  "items": [
+    {
+      "question_id": "q-04b99657eb1a694c23c945d78308ebb32cee0107f90c647bed7337193dd22692",
+      "question": "Use Master Theorem for Karatsuba algorithm",
+      "verdict": "correct",
+      "note": "Reference is correct: a = 3, b = 2, f(n) = Theta(n) = O(n^(log2 3 - eps)), so Case 1 gives Theta(n^(log2 3)). Flag not confirmed."
+    },
+    {
+      "question_id": "q-06e626880eaaf46830d1ddf27990789dcd2389319b89db116f12fecc7338e12c",
+      "question": "For T(n)=2^n, when does T(n) > 10^6?",
+      "verdict": "error",
+      "note": "Off by one: 2^19 < 10^6 < 2^20, so T(n) > 10^6 exactly for n >= 20; the reference says n > 20."
+    },
+    {
+      "question_id": "q-200d5c88cb9965d0a0627ddb63b1a01de22848ecea7d637e6d33832f1c74f6ca",
+      "question": "Classify Graph Coloring problem",
+      "verdict": "error",
+      "note": "States that 4-coloring of planar graphs is NP-complete; by the Four Color Theorem every planar graph is 4-colorable, so that problem is trivial. Planar 3-coloring is the NP-complete case."
+    },
+    {
+      "question_id": "q-2efc4f4ff73df8a7f389c16b14115c5452517d51f995dd5411d4c74ee3f700ad",
+      "question": "For merge sort, when is n log n > n^2?",
+      "verdict": "minor",
+      "note": "Correct conclusion (never, for n >= 1), but claims log n = n at n = 1 (log 1 = 0) and adds an unnecessary n > 4 condition; the question itself is ill-posed."
+    },
+    {
+      "question_id": "q-6901ca78a5d339b6661e67851e07f3ae04a054352226cc51f66b4fa37b7d22c2",
+      "question": "Prove NP-completeness of Hamiltonian Cycle",
+      "verdict": "minor",
+      "note": "Correct claim and the standard source problem (Vertex Cover), but the reduction is only named: no gadget construction, no use of k, and neither direction of the equivalence is shown."
+    },
+    {
+      "question_id": "q-6a98bc266e85061d2478029adda46aba2f7b004da6d810dd82e7e54086369c44",
+      "question": "Analyze crossover point for O(n) vs O(n log n)",
+      "verdict": "minor",
+      "note": "Correct derivation (log n = c1/c2, so n = 2^100 for c1 = 100, c2 = 1, base-2 log); the strict inequality n < n log n needs n > 2 for base 2, not n > 1."
+    },
+    {
+      "question_id": "q-6b573daa03906c891f23c56e4e1993f4f65ec9da79a38e4b77cbed718bd3d694",
+      "question": "Find n such that n log n > 1000",
+      "verdict": "error",
+      "note": "With the natural log used in the reference, 191 ln 191 = 1003.2 > 1000 and 190 ln 190 = 996.9, so the smallest n is 191, not 200 (with log base 2 it is 141)."
+    },
+    {
+      "question_id": "q-74b055d3a2193cfe805b553ddda74c88d0dfb11b2e07c64632dfeb02859fe2ba",
+      "question": "Classify Hamiltonian Path: NP, NP-Complete, P?",
+      "verdict": "error",
+      "note": "The reduction is invalid: adding two vertices adjacent to all others does not map Hamiltonian Cycle to Hamiltonian Path. The standard reduction splits a vertex v into v and v' and attaches new degree-1 vertices to each."
+    },
+    {
+      "question_id": "q-7a2ea9dd05996f6a7e66edb6a22aa7fb6038f740635d3e51fb68b852b1dc7bc1",
+      "question": "Classify Dominating Set problem",
+      "verdict": "error",
+      "note": "Invalid reduction: it maps a vertex cover to a dominating set of the same graph, which fails for isolated vertices and gives no converse (a dominating set need not be a vertex cover). The standard reduction adds, for each edge uv, a new vertex adjacent to u and v."
+    },
+    {
+      "question_id": "q-d11c6b24df2bf4985291e64ddce7becc26bc44310281b3e6d09744df76ae4fe4",
+      "question": "D&C analysis for finding kth order statistic",
+      "verdict": "minor",
+      "note": "Correct conclusion (expected Theta(n)); modelling the expected cost by T(n) = T(n/2) + O(n) is a heuristic, not the expected-time analysis."
+    },
+    {
+      "question_id": "q-dcfe3da23193629ac2b5d9b42404c61ed5673b0be34d7273156fc57bcf32c6d3",
+      "question": "BFS for finding number of islands in grid",
+      "verdict": "minor",
+      "note": "Time bound O(mn) is correct; the O(min(m, n)) bound on the BFS queue is not generally valid (the frontier can be Theta(m + n))."
+    },
+    {
+      "question_id": "q-f0c05109308132ed74d4e3756433be5fcc7bc7ed5bc14181402e1731286eca1a",
+      "question": "Asymptotic bounds for sum_{i=1}^n i^2",
+      "verdict": "correct",
+      "note": "Closed form and both bounds hold: for n >= 1, n^3/6 <= n^3/3 <= (2n^3 + 3n^2 + n)/6 <= n^3. Flag not confirmed."
+    },
+    {
+      "question_id": "q-f2febff2172bbb8aa1d9c8512a66d7f4c09f968dac6799d83d8fef3865036528",
+      "question": "Prove n! = Ω(n^{n/2})",
+      "verdict": "error",
+      "note": "The Stirling argument is valid, but the 'more precise' step only shows n! >= (n/2)^{n/2} = n^{n/2} / 2^{n/2}, which is not Omega(n^{n/2}). Pairing k(n + 1 - k) >= n gives n! >= n^{n/2}."
+    },
+    {
+      "question_id": "q-fd95f0fa34bf7338004d01f3b27596af6d841c227fe75d99e5b8a3ba6a69e408",
+      "question": "Classify Partition problem",
+      "verdict": "correct",
+      "note": "Flag not confirmed: the reduction S' = S + {2T - t, T + t} from Subset Sum is the standard correct one."
+    }
+  ]
+}

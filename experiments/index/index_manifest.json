@@ -1,0 +1,17 @@
+{
+  "chunks_jsonl_sha256": "667ba09aa16b92a4314bbee3d7de1a0d3d386bb8d3339378515ddf7029197156",
+  "dimension": 768,
+  "embedding_model": "sentence-transformers/all-mpnet-base-v2",
+  "embedding_revision": "e8c3b32edf5434bc2275fc9bab85f82640a19130",
+  "matrix_sha256": {
+    "dense_math": "ad8afe5b49b6046e6662a6f21d7ea4bd31331beb6e74dbdb36e6cf99edfce91d",
+    "dense_raw": "c49fb62a8fcb8f6a5c76b3ad2dd495a622c2100f60c465e73b6c03b520941b48"
+  },
+  "n_chunks": 3129,
+  "versions": {
+    "numpy": "2.2.6",
+    "sentence-transformers": "5.2.0",
+    "torch": "2.8.0",
+    "transformers": "4.57.3"
+  }
+}

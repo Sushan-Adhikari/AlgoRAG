@@ -1,0 +1,9 @@
+# Verified on CPython 3.12. No models, vector DB, or provider SDKs needed.
+numpy==2.2.6
+sacrebleu==2.5.1
+colorama==0.4.6
+lxml==6.2.1
+portalocker==4.4.2
+regex==2026.12.6
+tabulate==0.10.0
+pywin32==311 ; platform_system == "Windows"

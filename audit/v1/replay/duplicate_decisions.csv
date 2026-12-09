@@ -1,0 +1,10 @@
+question_id,primary_v1_row,duplicate_v1_rows,decision,reference_status,triage_note
+q-7ed0490da121a20aab8514436a0290267ddc43a6d7f35ea9465fb6d239061e29,40,152,Group under one ID and retain all response and reference records,Unreviewed for benchmark use,Both references obtain 32.
+q-e196655d2d5334764398fd0660ca72ea1ff2cc87c03cde62da33b79733a87307,41,154,Group under one ID and retain all response and reference records,Unreviewed for benchmark use,Review domain and rewrite reference for the eventual crossing between 9 and 10.
+q-4cf318d8f946652f61b12366f495a4024fedcfd73fd33d3f1175808f4beff128,42,155,Group under one ID and retain all response and reference records,Unreviewed for benchmark use,Both references give a factor of four.
+q-ebfabd6f6767751143efc23ac9f659fdd52ed7092ed1b4d75834df1c20c6403d,43,156,Group under one ID and retain all response and reference records,Unreviewed for benchmark use,Both references give the fixed-dilation bound O(n).
+q-237d8d9d1ce95a3cdfd65b5058ef74ae1f2b23d0e5bdab18357c314b74dcaa9c,44,157,Group under one ID and retain all response and reference records,Unreviewed for benchmark use,Both references give quadratic worst-case growth.
+q-2efc4f4ff73df8a7f389c16b14115c5452517d51f995dd5411d4c74ee3f700ad,45,158,Group under one ID and retain all response and reference records,Unreviewed for benchmark use,Specify the logarithm base and integer domain. The first reference's equality at n=1 is incorrect.
+q-b6afbc548d197fe4b10215fb47e77fcc8864c736d7f7b7ccbe50fa138c53fa25,68,149,Group under one ID and retain all response and reference records,Unreviewed for benchmark use,The references agree on growth order. Difficulty labels differ.
+q-9cec1163d4c14e1f50073f1be4ab680c01db2eb30f695cda3869a082f32d867a,69,153,Group under one ID and retain all response and reference records,Unreviewed for benchmark use,Both references give 10 as the smallest qualifying integer.
+q-81cacaa8b0f3b162952d1a1afee9d1f86397eaf5d1bcb55da0b7d385317620e1,70,164,Group under one ID and retain all response and reference records,Unreviewed for benchmark use,Both references give approximately 7746. State the rounding convention.

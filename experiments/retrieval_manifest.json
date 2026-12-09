@@ -1,0 +1,14 @@
+{
+  "chunks_jsonl_sha256": "667ba09aa16b92a4314bbee3d7de1a0d3d386bb8d3339378515ddf7029197156",
+  "index_manifest_sha256": "7a639819b4166243067b19f185bfbcb2109863d27346be3530c137d06cc37c4e",
+  "questions_jsonl_sha256": "c91877185ee49467c4a3dd92c9df17f8431cae8c1b0ecbfe00d42fd2d2ec1d78",
+  "retrieval_config": {
+    "candidate_depth": 50,
+    "k": 4,
+    "pedagogy_blend": 0.3,
+    "random_seed": 20261208,
+    "rerank_pool": 30,
+    "rrf_k": 60
+  },
+  "retrieval_jsonl_sha256": "3c7d5bff02997a5fe82f2e98d1136065db0429282d094dde7232e23321c82dc9"
+}

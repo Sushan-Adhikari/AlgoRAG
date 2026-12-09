@@ -1,18 +1,10 @@
-"""
-Evaluation Framework for AlgoRAG Research
+"""The v1 evaluation code under audit.
 
-This module provides comprehensive evaluation tools for the research paper.
+`metrics` holds the v1 scoring functions (BLEU, ROUGE and the "pedagogical quality" heuristic), with the
+measurement fixes the audit applied; `replay` recomputes the archived v1 outputs (see docs/RUN_EVALUATION.md).
+The study's own pipeline is the `algorag` package.
 """
 
 from .metrics import EvaluationMetrics, quick_evaluate
-from .experiment_runner import ExperimentRunner, Experiment
-from .baseline_comparison import BaselineRAG, compare_systems
 
-__all__ = [
-    'EvaluationMetrics',
-    'quick_evaluate',
-    'ExperimentRunner',
-    'Experiment',
-    'BaselineRAG',
-    'compare_systems'
-]
+__all__ = ["EvaluationMetrics", "quick_evaluate"]

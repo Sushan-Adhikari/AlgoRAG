@@ -1,0 +1,204 @@
+wrote environment/after_generation.json
+[2026-12-08T16:46:20Z] 1. primary judge (gpt-5-mini): Gemma answers
+=== pass 1: judge-answers --judge openai --generators gemma --workers 6 (2026-12-08T16:46:20Z)
+judge answers openai: 25/170 done, 0 failed
+judge answers openai: 50/170 done, 0 failed
+judge answers openai: 75/170 done, 0 failed
+judge answers openai: 100/170 done, 0 failed
+judge answers openai: 125/170 done, 0 failed
+judge answers openai: 150/170 done, 0 failed
+judge answers openai: 170/170 done, 0 failed
+last: judge answers openai: 170/170 done, 0 failed
+=== complete
+[2026-12-08T16:50:05Z] 2. second judge (DeepSeek): Gemma answers
+=== pass 1: judge-answers --judge deepseek --generators gemma --workers 4 (2026-12-08T16:50:05Z)
+judge answers deepseek: 25/170 done, 0 failed
+judge answers deepseek: 50/170 done, 0 failed
+judge answers deepseek: 75/170 done, 0 failed
+judge answers deepseek: 100/170 done, 0 failed
+judge answers deepseek: 125/170 done, 0 failed
+judge answers deepseek: 150/170 done, 0 failed
+judge answers deepseek: 170/170 done, 0 failed
+last: judge answers deepseek: 170/170 done, 0 failed
+=== complete
+[2026-12-08T16:51:28Z] 3. Mistral Small 3.2: all seven conditions
+=== pass 1: generate --generator mistral --workers 4 (2026-12-08T16:51:28Z)
+generate mistral: 25/1190 done, 7 failed
+generate mistral: 50/1190 done, 7 failed
+generate mistral: 75/1190 done, 13 failed
+generate mistral: 100/1190 done, 25 failed
+generate mistral: 125/1190 done, 31 failed
+generate mistral: 150/1190 done, 31 failed
+generate mistral: 175/1190 done, 31 failed
+generate mistral: 200/1190 done, 31 failed
+generate mistral: 225/1190 done, 31 failed
+generate mistral: 250/1190 done, 31 failed
+generate mistral: 275/1190 done, 31 failed
+generate mistral: 300/1190 done, 31 failed
+generate mistral: 325/1190 done, 31 failed
+generate mistral: 350/1190 done, 31 failed
+generate mistral: 375/1190 done, 31 failed
+generate mistral: 400/1190 done, 31 failed
+generate mistral: 425/1190 done, 31 failed
+generate mistral: 450/1190 done, 31 failed
+generate mistral: 475/1190 done, 31 failed
+generate mistral: 500/1190 done, 31 failed
+generate mistral: 525/1190 done, 31 failed
+generate mistral: 550/1190 done, 31 failed
+generate mistral: 575/1190 done, 31 failed
+generate mistral: 600/1190 done, 31 failed
+generate mistral: 625/1190 done, 31 failed
+generate mistral: 650/1190 done, 31 failed
+generate mistral: 675/1190 done, 31 failed
+generate mistral: 700/1190 done, 31 failed
+generate mistral: 725/1190 done, 31 failed
+generate mistral: 750/1190 done, 31 failed
+generate mistral: 775/1190 done, 31 failed
+generate mistral: 800/1190 done, 31 failed
+generate mistral: 825/1190 done, 31 failed
+generate mistral: 850/1190 done, 31 failed
+generate mistral: 875/1190 done, 31 failed
+generate mistral: 900/1190 done, 31 failed
+generate mistral: 925/1190 done, 31 failed
+generate mistral: 950/1190 done, 31 failed
+generate mistral: 975/1190 done, 31 failed
+generate mistral: 1000/1190 done, 31 failed
+generate mistral: 1025/1190 done, 31 failed
+generate mistral: 1050/1190 done, 31 failed
+generate mistral: 1075/1190 done, 31 failed
+generate mistral: 1100/1190 done, 31 failed
+generate mistral: 1125/1190 done, 31 failed
+generate mistral: 1150/1190 done, 31 failed
+generate mistral: 1175/1190 done, 31 failed
+generate mistral: 1190/1190 done, 31 failed
+last: generate mistral: 1190/1190 done, 31 failed
+=== pass 2: generate --generator mistral --workers 4 (2026-12-08T17:44:37Z)
+generate mistral: 25/1190 done, 0 failed
+generate mistral: 50/1190 done, 0 failed
+generate mistral: 75/1190 done, 0 failed
+generate mistral: 100/1190 done, 0 failed
+generate mistral: 125/1190 done, 0 failed
+generate mistral: 150/1190 done, 0 failed
+generate mistral: 175/1190 done, 0 failed
+generate mistral: 200/1190 done, 0 failed
+generate mistral: 225/1190 done, 0 failed
+generate mistral: 250/1190 done, 0 failed
+generate mistral: 275/1190 done, 0 failed
+generate mistral: 300/1190 done, 0 failed
+generate mistral: 325/1190 done, 0 failed
+generate mistral: 350/1190 done, 0 failed
+generate mistral: 375/1190 done, 0 failed
+generate mistral: 400/1190 done, 0 failed
+generate mistral: 425/1190 done, 0 failed
+generate mistral: 450/1190 done, 0 failed
+generate mistral: 475/1190 done, 0 failed
+generate mistral: 500/1190 done, 0 failed
+generate mistral: 525/1190 done, 0 failed
+generate mistral: 550/1190 done, 0 failed
+generate mistral: 575/1190 done, 0 failed
+generate mistral: 600/1190 done, 0 failed
+generate mistral: 625/1190 done, 0 failed
+generate mistral: 650/1190 done, 0 failed
+generate mistral: 675/1190 done, 0 failed
+generate mistral: 700/1190 done, 0 failed
+generate mistral: 725/1190 done, 0 failed
+generate mistral: 750/1190 done, 0 failed
+generate mistral: 775/1190 done, 0 failed
+generate mistral: 800/1190 done, 0 failed
+generate mistral: 825/1190 done, 0 failed
+generate mistral: 850/1190 done, 0 failed
+generate mistral: 875/1190 done, 0 failed
+generate mistral: 900/1190 done, 0 failed
+generate mistral: 925/1190 done, 0 failed
+generate mistral: 950/1190 done, 0 failed
+generate mistral: 975/1190 done, 0 failed
+generate mistral: 1000/1190 done, 0 failed
+generate mistral: 1025/1190 done, 0 failed
+generate mistral: 1050/1190 done, 0 failed
+generate mistral: 1075/1190 done, 0 failed
+generate mistral: 1100/1190 done, 0 failed
+generate mistral: 1125/1190 done, 0 failed
+generate mistral: 1150/1190 done, 0 failed
+generate mistral: 1175/1190 done, 0 failed
+generate mistral: 1190/1190 done, 0 failed
+last: generate mistral: 1190/1190 done, 0 failed
+=== complete
+[2026-12-08T17:45:46Z] 4. primary judge (gpt-5-mini): Mistral answers
+=== pass 1: judge-answers --judge openai --generators mistral --workers 6 (2026-12-08T17:45:46Z)
+judge answers openai: 25/170 done, 0 failed
+judge answers openai: 50/170 done, 0 failed
+judge answers openai: 75/170 done, 0 failed
+judge answers openai: 100/170 done, 0 failed
+judge answers openai: 125/170 done, 0 failed
+judge answers openai: 150/170 done, 0 failed
+judge answers openai: 170/170 done, 0 failed
+last: judge answers openai: 170/170 done, 0 failed
+=== complete
+[2026-12-08T17:50:40Z] 5. second judge (DeepSeek): Mistral answers
+=== pass 1: judge-answers --judge deepseek --generators mistral --workers 4 (2026-12-08T17:50:40Z)
+judge answers deepseek: 25/170 done, 0 failed
+judge answers deepseek: 50/170 done, 0 failed
+judge answers deepseek: 75/170 done, 0 failed
+judge answers deepseek: 100/170 done, 0 failed
+judge answers deepseek: 125/170 done, 0 failed
+judge answers deepseek: 150/170 done, 0 failed
+judge answers deepseek: 170/170 done, 0 failed
+last: judge answers deepseek: 170/170 done, 0 failed
+=== complete
+[2026-12-08T17:52:29Z] 6. third judge (Claude Haiku 5.5): all passages
+=== pass 1: judge-passages --judge haiku --workers 4 (2026-12-08T17:52:29Z)
+judge passages haiku: 25/170 done, 0 failed
+judge passages haiku: 50/170 done, 0 failed
+judge passages haiku: 75/170 done, 0 failed
+judge passages haiku: 100/170 done, 0 failed
+judge passages haiku: 125/170 done, 0 failed
+judge passages haiku: 150/170 done, 0 failed
+judge passages haiku: 170/170 done, 0 failed
+last: judge passages haiku: 170/170 done, 0 failed
+=== complete
+[2026-12-08T17:53:55Z] 7. third judge (Claude Haiku 5.5): all answers
+=== pass 1: judge-answers --judge haiku --workers 4 (2026-12-08T17:53:55Z)
+judge answers haiku: 25/510 done, 0 failed
+judge answers haiku: 50/510 done, 0 failed
+judge answers haiku: 75/510 done, 0 failed
+judge answers haiku: 100/510 done, 0 failed
+judge answers haiku: 125/510 done, 0 failed
+judge answers haiku: 150/510 done, 0 failed
+judge answers haiku: 175/510 done, 0 failed
+judge answers haiku: 200/510 done, 0 failed
+judge answers haiku: 225/510 done, 0 failed
+judge answers haiku: 250/510 done, 0 failed
+judge answers haiku: 275/510 done, 0 failed
+judge answers haiku: 300/510 done, 0 failed
+judge answers haiku: 325/510 done, 0 failed
+judge answers haiku: 350/510 done, 0 failed
+judge answers haiku: 375/510 done, 0 failed
+judge answers haiku: 400/510 done, 0 failed
+judge answers haiku: 425/510 done, 0 failed
+judge answers haiku: 450/510 done, 0 failed
+judge answers haiku: 475/510 done, 0 failed
+judge answers haiku: 500/510 done, 0 failed
+judge answers haiku: 510/510 done, 0 failed
+last: judge answers haiku: 510/510 done, 0 failed
+=== complete
+[2026-12-08T18:10:20Z] 8. primary judge re-run, reshuffled answer order (test-retest), seeded sample
+=== pass 1: judge-answers --judge openai_reshuffled --sample 60 --workers 6 (2026-12-08T18:10:20Z)
+judge answers openai_reshuffled: 25/60 done, 0 failed
+judge answers openai_reshuffled: 50/60 done, 0 failed
+judge answers openai_reshuffled: 60/60 done, 0 failed
+last: judge answers openai_reshuffled: 60/60 done, 0 failed
+=== complete
+[2026-12-08T18:12:15Z] 9. analysis
+generate deepseek             1190 /  1190
+generate gemma                 680 /   680
+generate mistral              1190 /  1190
+judge-passages openai          170 /   170
+judge-answers openai           510 /   510
+judge-passages deepseek        170 /   170
+judge-answers deepseek         340 /   340
+judge-passages openai_reshuffled    30 /   170
+judge-answers openai_reshuffled    60 /   510
+judge-passages haiku           170 /   170
+judge-answers haiku            510 /   510
+wrote experiments/analysis/results.json and paper/generated
+[2026-12-08T18:13:27Z] done

@@ -1,0 +1,7 @@
+{
+  "dataset_path": "evaluation/test_datasets/exam_questions/evaluation_dataset.json",
+  "dataset_sha256": "be267e1717ea61597196187667343636a87ecb3a1a7521e29906f0c709037bae",
+  "distinct_questions": 170,
+  "questions_jsonl_sha256": "c91877185ee49467c4a3dd92c9df17f8431cae8c1b0ecbfe00d42fd2d2ec1d78",
+  "rows": 179
+}

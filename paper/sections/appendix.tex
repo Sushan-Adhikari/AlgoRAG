@@ -1,0 +1,153 @@
+\onecolumn
+\section{Prompts}\label{app:prompts}
+\paragraph{Generation system prompt (all conditions).}
+\begin{quote}\small
+You are a teaching assistant for an undergraduate course on algorithms and the theory of
+computation. Answer the student's question correctly and rigorously. Show the key steps of the
+reasoning, state the final answer clearly, and keep the answer under 300 words. Write a
+self-contained answer: do not mention or cite any reference passages.
+\end{quote}
+\paragraph{Retrieval conditions.} The user message is: ``Reference passages from course textbooks
+follow. They may be incomplete or irrelevant; use them only where they help.'' followed by
+\texttt{[i] (source, p.~page)} and the passage text for $i=1,\dots,4$, then
+\texttt{Question: <question>}. Closed-book conditions send only \texttt{Question: <question>}.
+
+\paragraph{Few-shot demonstrations.} Three question--answer pairs written for this study: (1)~the
+harmonic number $H_n=\Theta(\log n)$ by integral comparison; (2)~$T(n)=7T(n/3)+n^2$ by Master
+Theorem case 3 with the regularity check; (3)~\textsc{Dominating Set} $\in$ NP by a
+certificate-and-verifier argument. No demonstration matches an evaluation question. The most similar
+evaluation questions by token Jaccard similarity after normalization are: ``Show that
+$n\log n=O(n^2)$'' (0.42) for~(1); ``Solve $T(n)=T(n/2)+n$'' (0.64) for~(2); and a function-growth
+question (0.18) for~(3). The second pair shares the template ``Solve $T(n)=\dots$'' and, like
+the demonstration, falls under Master Theorem case~3, but it has different coefficients and a
+different driving function. Demonstrating a method is the purpose of the few-shot condition, and its
+effect is measured against the closed-book condition. The full text is in
+\texttt{algorag/prompts.py}.
+
+\paragraph{Answer judge.} The judge receives the question, the reference answer(s) described as
+``written by course staff\ldots\ NOT verified and may contain errors; check them independently'',
+and the answers labelled A, B, \ldots\ in shuffled order. It is told that ``they were produced by
+different systems'' and to ``grade EACH answer on its own merits\ldots; do not rank them''. It
+returns, for each answer, the 0/1/2 correctness score, error types from a fixed list, the six
+binary rubric criteria and a short rationale, plus a flag for a wrong reference.
+
+\section{Mathematical normalization}\label{app:norm}
+Applied identically to queries and passages (\texttt{algorag/mathnorm.py}): Unicode NFC; superscript
+and subscript digits to \texttt{\^{}d} and \texttt{d}; LaTeX commands to words (\verb|\Theta|$\to$
+\texttt{theta}, \verb|\le|$\to$\texttt{<=}, \verb|\log|$\to$\texttt{log}); Greek letters and relation
+symbols to words or ASCII operators; \texttt{O(} at a word boundary to \texttt{bigo (} and \texttt{o(} to
+\texttt{littleo (}; ``big-O/Theta/Omega'' and ``little-o'' spelled out to the same tokens;
+\texttt{nlogn} and \texttt{loglog} split; coefficients separated from variables (\texttt{2T}$\to$\texttt{2 t});
+lower-casing; tokenization into alphanumerics and operator symbols. Unit tests check that equivalent
+notations collapse and that Big-$O$ and little-$o$ stay distinct.
+
+\section{Pedagogical reranking features}\label{app:ped}
+For a passage $d$ with $w$ words: $e=\min(1, 100\,n_e/(3w))$, where $n_e$ counts explanatory cues
+(\emph{for example, consider, suppose, proof, theorem, lemma, definition, therefore, thus, hence,
+because, it follows, we have, \ldots}); $x=\min(1, 100\,n_x/(2w))$, where $n_x$ counts exercise
+markers (\emph{(a), (b), exercise(s), problems for section, class/homework/exam problems, describe and
+analyze, prove or disprove}); $t=1$ if $d$ contains a lexicon term of the topic predicted from the
+question by keyword counts (no prediction on ties; then $t=0$). Lexicons have 9--13 terms per
+topic (\texttt{algorag/retrieval.py}). The features penalize exercise lists, which match questions
+lexically but contain no explanation.
+
+\section{Text-extraction repairs}\label{app:mathtime}
+\paragraph{Superscripts.} For each text line, the main size is the largest span size and the
+baseline is that of the longest main-size span. A non-blank span is a superscript if its size is at
+most $0.85\times$ the main size and its baseline is raised by at least $0.2\times$ the main size.
+Consecutive superscript spans form one exponent, written \texttt{\^{}x} (one character) or
+\texttt{\^{}\{\ldots\}}. Primes and stars are kept as marks ($G'$, $\Sigma^*$). Footnote markers are
+also raised, so they appear as exponents, which is harmless for retrieval. PyMuPDF's own superscript flag
+is not used, because it also marks full-size mathematics.
+\paragraph{Font maps.} These maps apply only to spans in the named fonts. MathTime symbol font:
+\texttt{D}$\to$$=$, \texttt{C}$\to$$+$, \texttt{\#}$\to$$-$, \texttt{2}$\to$$\in$, \texttt{j}$\to$$|$,
+\texttt{f g}$\to$$\{\,\}$, \texttt{\&}$\to$$\geq$, \texttt{8 9}$\to$$\forall\,\exists$,
+\texttt{1}$\to$$\infty$; in script size \texttt{!}$\to$$-$ and \texttt{!1}$\to$$\to\infty$. MathTime
+italic: \texttt{. /}$\to$\texttt{( )}, \texttt{=}$\to$\texttt{/}, \texttt{‚}$\to$$\Theta$,
+\texttt{-}$\to$$\Omega$, \texttt{ä}$\to$\texttt{!}. MathTime extension: \texttt{X}$\to$$\Sigma$.
+\texttt{stmaryrd}: code 1$\to$$\to$ (Erickson's directed edges). TeX extension fonts (CMEX,
+MathDesign): codes 0--3$\to$\texttt{( ) [ ]}. The full tables, with derivation notes, are in
+\texttt{algorag/corpus.py}, and unit tests check representative spans.
+
+\section{Additional results}\label{app:more}
+\Cref{tab:errors} breaks down the primary judge's error labels by generator and condition; it is the
+basis of check (iii) in \cref{sec:rq2}. \Cref{fig:topics} shows closed-book accuracy by topic and how
+AlgoRAG changes it. Per-topic differences rest on few questions and are descriptive only.
+\begin{table*}[t]
+\centering\small
+\caption{Error labels assigned by the primary judge, by generator and condition (CB closed book, Rnd
+random passages, Dns dense, Alg AlgoRAG). An answer can carry several labels; labels are given to any
+answer with a mistake, including partially correct ones. ``Truncated'' is the judge's label for an answer
+that stops before a result; \cref{tab:generation} counts answers that reached the token limit.}\label{tab:errors}
+\input{generated/table_error_types.tex}
+\end{table*}
+
+\begin{figure*}[t]
+\centering
+\includegraphics{generated/fig_topics.pdf}
+\caption{Fully-correct rate by topic without retrieval (left) and its change under AlgoRAG (right), in
+percentage points. Row labels give the number of questions; topics with fewer than ten questions are
+shown in grey and are too small for comparison.}\label{fig:topics}
+\end{figure*}
+
+\section{How retrieval misleads the small model: two examples}\label{app:examples}
+Both questions are answered fully correctly by Gemma~4 E2B closed-book and not with the dense
+passages. In both, the model builds on a passage that only looks relevant, and in both the passage
+text carries an extraction artifact. Excerpts are verbatim, shortened at ``\ldots''; the grades and reasons are the primary
+judge's.
+
+\paragraph{``Use Master Theorem for Karatsuba algorithm.''}
+\emph{Closed book (grade 2).} The answer sets up $T(n)=3T(n/2)+O(n)$, compares $n$ with
+$n^{\log_2 3}$ and chooses $\epsilon=\log_2 3-1$ for Case~1, concluding $T(n)=\Theta(n^{\log_2 3})$.
+\emph{Dense passages (grade 1).} The passages include an exercise on multiplying ``any $k$-digit number
+and any $l$-digit number'' and a statement of the Master Theorem whose extracted text is garbled by the
+PDF layout (``If g(n) = log O(n b(a)$-\varepsilon$)''). The answer opens with ``The algorithm for
+multiplying two $k$-digit and $l$-digit numbers using a variant of Karatsuba's algorithm\ldots'',
+chooses $\epsilon=\log_2 3-\tfrac12$ (for which $n^1=O(n^{\log_2 3-\epsilon})=O(n^{1/2})$ is false), and
+restates Case~1 as ``if $g(n) = \log O(n^{\log_b a-\epsilon})$'', reproducing the garbled formula. Judge:
+\emph{``Final result is correct but the choice/manipulation of $\epsilon$ is inconsistent (leads to a
+false inequality), so justification is flawed.''} The example also shows a cost of imperfect text
+extraction (\cref{sec:limits}).
+
+\paragraph{``Find $n$ such that $n\log n > 1000$.''}
+\emph{Closed book (grade 2).} Using the natural logarithm, the answer checks
+$190\ln 190\approx 997.9$ and $191\ln 191\approx 1003.6$ and concludes $n=191$. The reference answer gives
+200, which is wrong (\cref{app:refaudit}); the judge graded the mathematics, not the reference.
+\emph{Dense passages (grade 0).} One passage contains a textbook table of the \emph{largest input size}
+that an algorithm of each growth rate can process in a given time. In the extracted text the thousands
+separators became spaces, so the $n\lg n$ row reads ``10 250 3 997 23 100 883 895''. The answer begins
+``We will use the provided information regarding the growth rates of functions, specifically the table
+in [3]\ldots'', misreads the row as running times (``250 minutes for $n=3$, 997 minutes for $n=23$''),
+mixes logarithm bases and reaches the 900-token limit before giving an answer. Judge: \emph{``Confused
+mixture of table values and log bases, truncated and does not produce a correct minimal $n$.''}
+
+\section{Reference audit}\label{app:refaudit}
+Every reference answer that the primary judge flagged as possibly wrong, with our verdict after checking it by hand.
+\begin{center}\small
+\input{generated/table_reference_audit.tex}
+\end{center}
+
+\section{Human validation protocol}\label{app:human}
+\textbf{Sample.} \texttt{python -m algorag.human packet} draws 40 answers per generator with a fixed seed
+(11), stratified by the primary judge's grade (8 graded 0, 10 graded 1, 22 graded 2; a shortfall in one
+stratum is filled from the next) and with no question repeated within a generator. The 120 answers are dealt
+into three sets of 40 that are balanced over generator and stratum and never contain the same question
+twice. Stratification oversamples imperfect answers so that disagreements can be observed; agreement
+statistics are therefore reported for this sample, not for the full answer population.
+
+\textbf{Raters and form.} Each set is a Google Form generated from the packet. Raters give a code and their
+background (passed or taught a university algorithms course) and then grade each answer on the judge's
+three-point scale, with the scale definitions repeated on every page. They may flag a reference answer as
+wrong. They see the question, the reference answers labelled as unverified, and the answer; they never
+see the system, the condition or any judge's grade. Raters were asked to work alone and without AI tools.
+
+\textbf{Analysis.} Inter-rater reliability is Krippendorff's $\alpha$ \citep{krippendorff2011} on the
+ordinal 0/1/2 grades over answers graded by at least two raters (the implementation reproduces the
+published worked example exactly; \texttt{tests/test\_stats.py}). For each judge we recompute $\alpha$
+with the judge as one more rater, the quadratic-weighted $\kappa$ between the judge and each rater, and the
+judge's agreement with the human majority on whether an answer is fully correct (ties excluded).
+
+\input{generated/human_status}
+
+\section{Cost and runtime}\label{app:cost}
+\input{generated/cost}

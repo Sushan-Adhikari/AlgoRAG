@@ -1,0 +1,27 @@
+% Generated; do not edit.
+\begin{tabular}{llcccc}
+\toprule
+Gen. & Contrast & $\Delta$ correct (pp) & Discordant & $p$ & $p_{\text{Holm}}$ \\
+\midrule
+DeepSeek-V4.1-Flash & AlgoRAG (full) vs Closed book & \ensuremath{-}4.1 \,[\ensuremath{-}8.2, 0.0] & 3/10 & 0.092 & 0.369 \\
+DeepSeek-V4.1-Flash & AlgoRAG (full) vs Dense & \ensuremath{-}1.2 \,[\ensuremath{-}5.9, 3.5] & 7/9 & 0.804 & 0.804 \\
+DeepSeek-V4.1-Flash & Dense vs Closed book & \ensuremath{-}2.9 \,[\ensuremath{-}7.1, 1.2] & 4/9 & 0.267 & 0.801 \\
+DeepSeek-V4.1-Flash & Random passages vs Closed book & \ensuremath{-}2.4 \,[\ensuremath{-}6.5, 1.8] & 4/8 & 0.388 & 0.801 \\
+DeepSeek-V4.1-Flash & Closed book, 3-shot vs Closed book$^\dagger$ & \ensuremath{-}2.4 \,[\ensuremath{-}6.5, 1.8] & 4/8 & 0.388 & -- \\
+DeepSeek-V4.1-Flash & BM25 vs Dense$^\dagger$ & 0.6 \,[\ensuremath{-}4.1, 5.3] & 8/7 & 1.000 & -- \\
+DeepSeek-V4.1-Flash & Hybrid + math norm. vs Dense$^\dagger$ & \ensuremath{-}0.6 \,[\ensuremath{-}5.3, 4.1] & 8/9 & 1.000 & -- \\
+DeepSeek-V4.1-Flash & AlgoRAG (full) vs Hybrid + math norm.$^\dagger$ & \ensuremath{-}0.6 \,[\ensuremath{-}5.3, 4.1] & 7/8 & 1.000 & -- \\
+Gemma & AlgoRAG (full) vs Closed book & \ensuremath{-}8.2 \,[\ensuremath{-}15.9, \ensuremath{-}0.6] & 16/30 & 0.054 & 0.162 \\
+Gemma & AlgoRAG (full) vs Dense & 4.7 \,[\ensuremath{-}2.9, 11.8] & 24/16 & 0.268 & 0.536 \\
+Gemma & Dense vs Closed book & \ensuremath{-}12.9 \,[\ensuremath{-}20.6, \ensuremath{-}5.3] & 12/34 & 0.002 & 0.007 \\
+Gemma & Random passages vs Closed book & \ensuremath{-}4.1 \,[\ensuremath{-}10.6, 2.4] & 12/19 & 0.281 & 0.536 \\
+Mistral & AlgoRAG (full) vs Closed book & \ensuremath{-}3.5 \,[\ensuremath{-}11.8, 4.7] & 22/28 & 0.480 & 1.000 \\
+Mistral & AlgoRAG (full) vs Dense & \ensuremath{-}4.1 \,[\ensuremath{-}10.6, 2.4] & 14/21 & 0.311 & 1.000 \\
+Mistral & Dense vs Closed book & 0.6 \,[\ensuremath{-}7.1, 8.2] & 23/22 & 1.000 & 1.000 \\
+Mistral & Random passages vs Closed book & \ensuremath{-}2.4 \,[\ensuremath{-}8.8, 4.1] & 15/19 & 0.608 & 1.000 \\
+Mistral & Closed book, 3-shot vs Closed book$^\dagger$ & \ensuremath{-}5.3 \,[\ensuremath{-}13.5, 2.4] & 20/29 & 0.253 & -- \\
+Mistral & BM25 vs Dense$^\dagger$ & 1.2 \,[\ensuremath{-}5.3, 7.6] & 16/14 & 0.856 & -- \\
+Mistral & Hybrid + math norm. vs Dense$^\dagger$ & 0.6 \,[\ensuremath{-}6.5, 7.6] & 18/17 & 1.000 & -- \\
+Mistral & AlgoRAG (full) vs Hybrid + math norm.$^\dagger$ & \ensuremath{-}4.7 \,[\ensuremath{-}11.8, 1.8] & 13/21 & 0.229 & -- \\
+\bottomrule
+\end{tabular}

@@ -29,14 +29,14 @@ build/
 .DS_Store
 Thumbs.db
 
-# Logs
+# Logs (the study's run logs in experiments/logs/ are kept as provenance)
 *.log
+!experiments/logs/*.log
 evaluation.log
 
-# Results and outputs (keep paper_results for publication!)
-# paper_results/  ← REMOVED - researchers need access to evaluation results
-results/
-analysis/
+# Local scratch outputs (experiments/analysis/ is part of the release and is NOT ignored)
+/results/
+/analysis/
 scripts/evaluation_results/
 scripts/eval_quick_test/
 
@@ -46,11 +46,41 @@ scripts/vector_db/
 
 # Node modules
 node_modules/
-frontend/node_modules/
-frontend/build/
-frontend/.env.local
 
 # Temporary files
 *.tmp
 *.bak
 .cache/
+
+# Offline replay environment and local build outputs
+.venv/
+output/
+data/local_index/
+
+# Downloaded corpus PDFs and regenerable embedding matrices
+data/open_corpus/pdf/
+experiments/index/*.npy
+*.part
+
+# Copyrighted v1 source material: kept locally only, never distributed
+data/knowledge_base/
+
+# Internal working notes and build artifacts: kept locally, never published
+AlgoRAG_V2_Code_First_Audit_and_Publication_Roadmap.md
+FINAL_CHECKLIST.md
+FINALIZATION_SUMMARY.md
+paper_results/PAPER_CHANGES_REQUIRED.txt
+arxiv_*.zip
+2609.14572v*.pdf
+
+# LaTeX build files (the sources and generated tables/figures are kept)
+paper/*.aux
+paper/*.bbl
+paper/*.blg
+paper/*.fdb_latexmk
+paper/*.fls
+paper/*.out
+paper/*.synctex.gz
+paper/main.pdf
+paper/main_*.pdf
+paper/main_journal.*

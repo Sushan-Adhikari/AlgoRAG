@@ -1,0 +1,11 @@
+# AlgoRAG experiment environment (Python 3.12). Exact pins; see docs/REPRODUCE.md.
+numpy==2.2.6
+scipy==1.18.1
+sacrebleu==2.5.1
+sentence-transformers==5.2.0
+torch==2.8.0
+transformers==4.57.3
+huggingface_hub==0.36.2
+pymupdf==1.26.5
+httpx==0.29.0
+matplotlib==3.10.8

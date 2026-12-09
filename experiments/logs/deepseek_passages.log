@@ -1,0 +1,10 @@
+=== pass 1: judge-passages --judge deepseek --workers 4 (2026-12-08T15:48:15Z)
+judge passages deepseek: 25/170 done, 0 failed
+judge passages deepseek: 50/170 done, 0 failed
+judge passages deepseek: 75/170 done, 0 failed
+judge passages deepseek: 100/170 done, 0 failed
+judge passages deepseek: 125/170 done, 0 failed
+judge passages deepseek: 150/170 done, 0 failed
+judge passages deepseek: 170/170 done, 0 failed
+last: judge passages deepseek: 170/170 done, 0 failed
+=== complete

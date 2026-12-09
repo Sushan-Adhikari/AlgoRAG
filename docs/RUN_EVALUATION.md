@@ -1,135 +1,48 @@
-# Running AlgoRAG Evaluation
+# Replay the archived v1 outputs
 
-## Quick Start (Colab with DeepSeek - Cheapest!)
+This is the audit of arXiv v1. The current study's pipeline is described in [REPRODUCE.md](REPRODUCE.md).
 
-### Step 1: Upload to Google Colab
+The offline workflow measures the saved V1 outputs. It verifies the exact question, reference, and metadata order, and recomputes scores from each candidate/reference pair. The V1 output and checkpoint files are historical evidence. The correction command writes its own artifacts.
 
-1. Zip this folder: `zip -r AlgoRAG.zip AlgoRAG`
-2. Upload to Google Drive
-3. Open Colab: https://colab.research.google.com
+## Reproduce the results
 
-### Step 2: Run Evaluation
+From the repository root with CPython 3.12:
 
-Copy-paste into Colab:
-
-```python
-# Mount Drive
-from google.colab import drive
-drive.mount('/content/drive')
-
-# Navigate to your folder
-import os
-os.chdir('/content/drive/MyDrive/AlgoRAG')  # Adjust path!
-
-# Install dependencies
-!pip install -q -r requirements_eval.txt
-
-# Set DeepSeek API key (get from: https://platform.deepseek.com)
-os.environ['DEEPSEEK_API_KEY'] = 'YOUR_KEY_HERE'
-
-# Run evaluation on ALL 179 questions
-!python run_paper_evaluation.py
+```bash
+python3.12 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements_replay.txt
+python run_paper_evaluation.py --check
+python run_paper_evaluation.py --output-dir /tmp/algorag-replay
 ```
 
-**Cost: ~$0.09 for full run (179 questions)**
+The check flag compares every generated file to the saved copy byte for byte. Use the output directory option to replay into a separate directory. With no flags, the command regenerates [audit/v1/replay](../audit/v1/replay); `python -m algorag.analysis` turns `aggregates.json` into the macros used in the paper's "Changes from Version 1" section.
 
-### Step 3: Download Results
+Run the test suite, which includes the archived-output regressions, with the test dependency set.
 
-Results will be in `paper_results/` folder. Download:
-- `aggregate_stats_TIMESTAMP.json`
-- `paper_tables_TIMESTAMP.txt`
-
----
-
-## Alternative APIs
-
-### Gemini (Free tier available)
-```python
-os.environ['GEMINI_API_KEY'] = 'your-key'
-# Get key: https://aistudio.google.com/app/apikey
+```bash
+python -m pip install -r requirements_tests.txt
+python -m unittest discover -s tests -v
 ```
 
-### OpenAI (Paid)
-```python
-os.environ['OPENAI_API_KEY'] = 'your-key'
+| Output | Contents |
+|---|---|
+| aggregates.json | Counts, descriptive statistics, input hashes, and the SacreBLEU signature |
+| archival_rows.jsonl | A typed record of each historical row's metrics, stable question ID, and duplicate relationship |
+| duplicate_decisions.csv | The nine duplicate groups, original 1-based positions, and reference triage |
+| results.tex | Macros used by the earlier correction draft (`audit/v1/correction-draft/`) |
+
+[ERRATA.md](../audit/ERRATA.md) explains the changed terminology and documents the limitations of the archive. To verify the entire original snapshot if you have the original PDF locally, run the following from the repository root.
+
+```bash
+shasum -a 256 -c audit/v1/SHA256SUMS
+git show "$(cat audit/v1/commit_sha.txt):README.md" | shasum -a 256
 ```
 
----
+Compare the second digest with [README.sha256](../audit/v1/README.sha256). The replay itself requires only the frozen dataset and detailed responses listed in [SHA256SUMS](../audit/v1/SHA256SUMS).
 
-## Configuration
+## Superseded material
 
-### Run subset for testing
-```python
-os.environ['NUM_QUESTIONS'] = '20'  # Test with 20 questions
-```
-
-### Manual backend selection
-```python
-os.environ['GENERATOR_BACKEND'] = 'deepseek'  # or 'gemini' or 'openai'
-```
-
----
-
-## Cost Comparison (179 questions)
-
-| API | Cost per run | Notes |
-|-----|--------------|-------|
-| **DeepSeek** | **$0.09** | Cheapest, OpenAI-compatible |
-| Gemini | $0.20-0.50 | Free tier available |
-| OpenAI GPT-4 | $2-5 | Most expensive |
-
-**Your $1.60 budget:**
-- DeepSeek: ~17 runs
-- Gemini: ~3-8 runs
-- GPT-4: 1 run
-
----
-
-## Expected Runtime
-
-- **20 questions**: 1-2 hours
-- **50 questions**: 3-4 hours
-- **179 questions (full)**: 8-12 hours
-
-Let it run overnight!
-
----
-
-## Troubleshooting
-
-### "No API key found"
-Set the API key before running:
-```python
-os.environ['DEEPSEEK_API_KEY'] = 'your-key-here'
-```
-
-### "Vector database not found"
-Ensure `data/vector_db/` folder is included when you upload.
-
-### "Out of memory"
-Use Colab Pro or run in batches:
-```python
-os.environ['NUM_QUESTIONS'] = '50'
-```
-
----
-
-## Output Files
-
-After completion, `paper_results/` contains:
-
-1. **detailed_results_TIMESTAMP.json** - All Q&A pairs
-2. **aggregate_stats_TIMESTAMP.json** - Summary statistics for paper
-3. **paper_tables_TIMESTAMP.txt** - LaTeX tables ready to copy
-
-Use these to update your PDF paper!
-
----
-
-## Next Steps
-
-1. Run evaluation (tonight)
-2. Download results
-3. Update PDF paper with real statistics
-4. Fix author placeholder names
-5. Submit!
+`audit/v1/correction-draft/` holds a short correction note drafted before the new experiments were run.
+`audit/pilot-dec08/` holds an exploratory local pilot harness and protocol from the same day. The
+published study replaces both; they are kept for the record.

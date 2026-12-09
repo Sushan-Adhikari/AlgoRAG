@@ -1,0 +1,109 @@
+\Cref{tab:generation} and \cref{fig:correctness} give the share of answers judged fully correct under
+each condition. \Cref{tab:contrasts} gives the paired comparisons, and \cref{fig:retrieval_effect} shows
+every condition's change relative to closed book side by side for the three generators.
+
+\paragraph{DeepSeek-V4.1-Flash.}
+The hosted model is near the ceiling without any retrieval: \DeepseekClosedBookCorrect\% of its
+closed-book answers are fully correct (95\% CI \DeepseekClosedBookCorrectLo--\DeepseekClosedBookCorrectHi),
+and \DeepseekClosedBookPartial\% are at least partially correct. No condition improves on this.
+AlgoRAG reaches \DeepseekAlgoragCorrect\%, dense retrieval \DeepseekDenseCorrect\%, and random passages
+\DeepseekRandomContextCorrect\%. All four pre-specified contrasts have point estimates at or below zero,
+for example AlgoRAG $-$ closed book $= \DeepseekDiffAlgoragClosedBook$ points
+[\DeepseekDiffAlgoragClosedBookLo, \DeepseekDiffAlgoragClosedBookHi], and none is significant after
+Holm correction. For a strong model on textbook-level questions, retrieved passages, relevant or
+not, leave correctness unchanged or slightly lower it. The few-shot demonstrations also do not help
+(\DeepseekDiffClosedBookFewShotClosedBook{} points), but they roughly halve answer length
+(\cref{tab:generation}).
+
+\paragraph{Mistral Small~3.2: no effect in either direction.}
+The 24B model answers \MistralClosedBookCorrect\% of questions fully correctly without retrieval
+(95\% CI \MistralClosedBookCorrectLo--\MistralClosedBookCorrectHi), slightly \emph{below} the far smaller
+Gemma model, so parameter count alone does not order the three generators here (Gemma~4 is a newer model
+generation). Retrieval neither helps nor hurts it: the conditions range from \MistralAlgoragCorrect\%
+(AlgoRAG) to \MistralBmTwoFiveCorrect\% (BM25), dense passages change the rate by
+\MistralDiffDenseClosedBook{} points [\MistralDiffDenseClosedBookLo, \MistralDiffDenseClosedBookHi], AlgoRAG
+by \MistralDiffAlgoragClosedBook{} [\MistralDiffAlgoragClosedBookLo, \MistralDiffAlgoragClosedBookHi], and
+no pre-specified contrast comes near significance (all Holm-adjusted $p = 1$). Few-shot demonstrations
+do not help either (\MistralDiffClosedBookFewShotClosedBook{} points). The second judge grades Mistral
+more strictly (closed book \RobustDeepseekMistralClosedBookCorrect\%) but finds the same null: dense
+$-$ closed book $= \RobustDeepseekMistralDiffDenseClosedBook$ points
+[\RobustDeepseekMistralDiffDenseClosedBookLo, \RobustDeepseekMistralDiffDenseClosedBookHi].
+
+
+\paragraph{Gemma~4 E2B: retrieval lowers accuracy.}
+The small local model answers \GemmaClosedBookCorrect\% of questions fully correctly without retrieval
+(95\% CI \GemmaClosedBookCorrectLo--\GemmaClosedBookCorrectHi). Every retrieval condition lowers this
+rate. Dense passages change it by \GemmaDiffDenseClosedBook{} points [\GemmaDiffDenseClosedBookLo,
+\GemmaDiffDenseClosedBookHi] (Holm-adjusted $p = \GemmaPDenseClosedBook$), the largest effect in the
+study. AlgoRAG changes it by \GemmaDiffAlgoragClosedBook{} points; its bootstrap interval
+[\GemmaDiffAlgoragClosedBookLo, \GemmaDiffAlgoragClosedBookHi] excludes zero, but the exact McNemar test
+does not survive Holm correction ($p = \GemmaPAlgoragClosedBook$), so we treat it as suggestive. Random
+passages change it by \GemmaDiffRandomContextClosedBook{} points, which is not distinguishable from zero. The
+drop replicates under the second judge: with DeepSeek's grades, dense passages change it by
+\RobustDeepseekGemmaDiffDenseClosedBook{} points [\RobustDeepseekGemmaDiffDenseClosedBookLo,
+\RobustDeepseekGemmaDiffDenseClosedBookHi].
+
+\paragraph{Why does retrieval hurt the small model?}
+Six checks narrow down the cause.
+\emph{(i) Not truncation.} Every dense and AlgoRAG prompt fits Gemma's \FitGemmaWindow-token context
+with room for the full 900-token answer; the longest is \FitGemmaMaxRetrievedPrompt{} tokens. (Only
+\FitGemmaNOver{} random-passage prompt reaches the limit.)
+\emph{(ii) Not only irrelevant passages.} Splitting questions by whether the dense retriever returned at
+least one passage the judge rated directly useful, the drop is clear exactly when it did:
+\MechGemmaDenseUsefulDiff{} points [\MechGemmaDenseUsefulLo, \MechGemmaDenseUsefulHi] over
+\MechGemmaDenseUsefulN{} questions. The \MechGemmaDenseNoUsefulN{} questions without a useful passage are
+too few to compare (\MechGemmaDenseNoUsefulDiff{} points [\MechGemmaDenseNoUsefulLo,
+\MechGemmaDenseNoUsefulHi]). Relevant textbook material therefore does not protect the small model.
+\emph{(iii) More reasoning errors.} The judge's error labels (\cref{tab:errors}) show that passages
+mainly increase invalid or missing justifications, misapplied theorems and wrong algorithms or
+reductions, and occasionally lead the model to answer a different question.
+\emph{(iv) Little verbatim copying.} Only \CopyGemmaDense\% of the word 5-grams in Gemma's dense
+answers occur in the passages it was given (\CopyGemmaClosedBook\% for closed-book answers against the
+same passages), and answers judged incorrect copy more than correct ones
+(\CopyNotCorrectGemmaDense\% vs.\ \CopyCorrectGemmaDense\%). The passages change how the small model
+reasons more than what it writes: it appears to follow textbook framings, notation and neighbouring
+results that do not fit the question, instead of reasoning from the question itself
+(\cref{app:examples} shows two such cases).
+\emph{(v) Not a blinding artifact.} Despite the instruction not to mention the passages, Gemma refers
+to them in \ReferGemmaDense{} dense and \ReferGemmaAlgorag{} AlgoRAG answers (and \ReferGemmaClosedBook{}
+closed-book answers), which could reveal the condition to the judge; the two larger models rarely do.
+Dropping every question for which any of Gemma's answers refers to the passages leaves
+\BlindGemmaN{} questions, and dense passages still change the rate by \BlindGemmaDiffDenseClosedBook{} points
+[\BlindGemmaDiffDenseClosedBookLo, \BlindGemmaDiffDenseClosedBookHi] (Holm-adjusted
+$p = \BlindGemmaPDenseClosedBook$).
+\emph{(vi) Not a weak-model effect.} Mistral answers fewer questions correctly than Gemma without
+retrieval, yet the same passages do not hurt it, and its justification errors do not rise with dense
+passages (\cref{tab:errors}). What distinguishes Gemma is not a lack of knowledge the passages could
+fill, but, plausibly, a limited ability to use loosely matched context in a proof without being led by it.
+
+\begin{table*}[t]
+\centering\small
+\caption{RQ2: share of answers judged fully correct (score 2) and at least partially correct (score
+$\geq 1$), with 95\% bootstrap intervals over questions; truncated answers hit the 900-token limit.}\label{tab:generation}
+\input{generated/table_generation.tex}
+\end{table*}
+
+\begin{table*}[t]
+\centering\small
+\caption{Paired comparisons of the fully-correct rate (percentage points; bootstrap 95\% interval).
+Discordant: questions correct only under the first / only under the second condition. $p$: exact
+McNemar test; $p_{\text{Holm}}$: Holm-adjusted over the four pre-specified contrasts of each generator.
+$^\dagger$Exploratory.}\label{tab:contrasts}
+\input{generated/table_contrasts.tex}
+\end{table*}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.9\textwidth]{generated/fig_correctness.pdf}
+\caption{Share of answers judged fully correct by the primary judge, with 95\% bootstrap intervals
+over questions. Hollow markers: no retrieval, few-shot or random passages; filled markers: retrieved
+passages. The dashed line marks each generator's closed-book rate.}\label{fig:correctness}
+\end{figure*}
+
+\begin{figure}[t]
+\centering
+\includegraphics{generated/fig_retrieval_effect.pdf}
+\caption{Change in the fully-correct rate relative to closed book, per condition and generator
+(percentage points, paired bootstrap 95\% intervals). Intervals left of zero mean the passages
+lowered accuracy.}\label{fig:retrieval_effect}
+\end{figure}

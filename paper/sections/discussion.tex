@@ -1,0 +1,46 @@
+% All numbers are macros from paper/generated/macros.tex (python -m algorag.analysis).
+\paragraph{Good retrieval is not the bottleneck.}
+The retrievers find relevant textbook material for most questions: the best configurations return a
+directly useful passage among the top four for \RetAlgoragSuccess\% of them (primary judge), mathematical
+normalization measurably helps lexical retrieval, and every judge ranks the full AlgoRAG pipeline first.
+Yet no retrieval condition significantly raises any generator's correct rate. For the two
+larger models the passages are neutral; for the smallest they are harmful. The gap between retrieval
+quality and answer quality is the main result of this study: improving the retriever, which is where
+most RAG engineering effort goes, does not by itself improve answers to TCS questions.
+
+\paragraph{Why retrieval does not help.}
+Two explanations fit the evidence. First, the questions are textbook-level, and the models already know
+the relevant definitions and theorems: DeepSeek answers \DeepseekClosedBookCorrect\% of questions fully
+correctly with no passages at all, which leaves little for retrieval to add. Second, what makes an answer
+wrong is mostly not a missing fact. The judge's error labels are dominated by invalid or missing
+justifications, misapplied theorems and wrong reductions (\cref{tab:errors}), errors in constructing an
+argument, which a passage that states the relevant theorem does not repair. Retrieval supplies
+knowledge; these questions mostly test reasoning.
+
+\paragraph{Why retrieval hurts a small model.}
+For Gemma~4 E2B, dense passages change the fully-correct rate by \GemmaDiffDenseClosedBook{} points, and the
+drop survives every check we could devise: a second and a third judge, removal of answers that mention
+the passages, and restriction to questions where the passages were judged directly useful. It is not
+explained by truncation or by weak closed-book knowledge, since Mistral, which answers fewer questions
+correctly without retrieval, is not harmed. The examples in \cref{app:examples} suggest how it happens: the small model
+anchors on a passage that looks relevant, adopts its framing, notation or a neighbouring result, and
+builds an argument for a slightly different problem. Extraction artifacts in the passages (split table
+columns, flattened formulas) can make this worse. This is a distraction effect of the kind reported for
+irrelevant context \citep{shi2023distracted}, but here it is triggered by \emph{relevant} material.
+
+\paragraph{Implications for educational RAG.}
+Small local models are attractive for teaching, because they are free to run and keep student data on the
+student's machine, and they are also the models that retrieval hurt here. Before adding retrieval to a
+tutor for proof-based material, its builders should therefore measure correctness against a closed-book
+baseline with the same model and prompt, and against random passages; without those controls a drop like
+Gemma's would be invisible. Lexical scores will not reveal it either: BLEU, ROUGE and embedding similarity
+barely separate correct from incorrect answers (AUROC \AurocEmbeddingCosine--\AurocRougeL), and the structure
+heuristic not at all (\AurocVOneHeuristic). Finally, benchmark references need checking: the judge's flags
+led us to \NRefError{} substantive errors among \NQuestions{} reference answers written for teaching.
+
+\paragraph{What would change the conclusion.}
+Retrieval may help where the models do not already know the material, as for course-specific
+conventions, recent results or lecture notes that differ from standard texts; with a corpus of worked
+solutions rather than expository textbooks; or with generators trained or prompted to use passages
+selectively. Our design can test each of these by swapping the corpus or the prompt and rerunning the
+archived pipeline.

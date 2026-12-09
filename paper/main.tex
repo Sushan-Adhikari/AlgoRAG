@@ -1,0 +1,52 @@
+\documentclass[10pt,twocolumn,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{newtxtext,newtxmath}
+\usepackage[a4paper,margin=18mm,columnsep=6mm]{geometry}
+\usepackage{microtype}
+\usepackage{amsmath}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{enumitem}
+\usepackage{caption}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,fit}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage{xurl}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,citecolor=blue!50!black,urlcolor=blue!50!black]{hyperref}
+\usepackage[capitalise,noabbrev]{cleveref}
+\setlist{leftmargin=*,itemsep=1pt,topsep=2pt}
+\captionsetup{font=small,labelfont=bf}
+\setlength{\textfloatsep}{8pt plus 2pt minus 2pt}
+\hypersetup{pdftitle={AlgoRAG: A Controlled and Reproducible Evaluation of Retrieval-Augmented Generation for Theoretical Computer Science Questions},pdfauthor={Sushan Adhikari}}
+
+% Build switch. \arxivtrue: the arXiv version (v2 of arXiv:2609.14572), which documents the corrections
+% to v1. \arxivfalse: the stand-alone manuscript for journal or conference submission.
+\newif\ifarxiv
+\arxivtrue
+
+\input{generated/macros.tex}
+\input{generated/v1_replay.tex}
+
+\title{\bfseries AlgoRAG: A Controlled and Reproducible Evaluation of\\ Retrieval-Augmented Generation for Theoretical Computer Science Questions}
+\author{Sushan Adhikari\\
+\small Department of Computer Science and Engineering, Kathmandu University, Dhulikhel, Nepal\\
+\small \href{mailto:sushan.adhikari2060@gmail.com}{sushan.adhikari2060@gmail.com}}
+\ifarxiv
+\date{\small Version 2, December 2026. This version replaces the evaluation of v1; see \cref{sec:changes}.}
+\else
+\date{}
+\fi
+
+\begin{document}
+\maketitle
+
+\input{sections/abstract}
+\input{sections/body}
+
+\bibliographystyle{unsrtnat}
+\bibliography{references}
+
+\appendix
+\input{sections/appendix}
+\end{document}

@@ -1,0 +1,7 @@
+# Everything the test suite needs (used by CI). No models, GPUs or API keys.
+# The full experiment environment is requirements.txt.
+-r requirements_replay.txt
+scipy==1.18.1
+matplotlib==3.10.8
+httpx==0.29.0
+pymupdf==1.26.5

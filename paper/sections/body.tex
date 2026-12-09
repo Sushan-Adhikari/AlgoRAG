@@ -1,0 +1,412 @@
+% ==========================================================================================
+\section{Introduction}\label{sec:intro}
+% ==========================================================================================
+Algorithm analysis and complexity theory ask students to produce arguments rather than
+answers: an asymptotic bound needs witnesses, a recurrence needs a correctly applied theorem,
+and an NP-hardness claim needs a reduction in the right direction. Large language models (LLMs)
+can produce fluent explanations of such arguments, but fluency is not correctness, and in a
+learning setting a confident, well-formatted, wrong proof is worse than no answer
+\citep{zhang2023hallucination,wang2024llmedu,raihan2024llmcs}. Retrieval-augmented generation
+(RAG) \citep{lewis2020rag,gao2023rag_survey} is widely proposed as a remedy for educational
+assistants \citep{li2025rag,swacha2025rag}, on the premise that grounding the model in course
+material makes its answers more reliable.
+
+Whether that premise holds for theoretical computer science (TCS) is an empirical question, and
+answering it requires three things that are easy to omit: \emph{matched baselines} (the same
+model and prompt with and without retrieval, and with irrelevant passages), a
+\emph{correctness} outcome rather than lexical overlap with a reference, and a pipeline that
+others can rerun.\ifarxiv{} The first version of this paper (v1) lacked all three. It reported a single
+RAG configuration with no baseline, scored answers with lexical metrics and a text-structure
+heuristic, and did not measure mathematical correctness. Its stated metric definitions also
+disagreed with the released code (\cref{sec:changes}).
+
+This version replaces v1's evaluation with a controlled study.\fi{} We ask:
+\begin{itemize}[leftmargin=2.7em,labelwidth=2.3em,labelsep=0.4em,align=left]
+\item[\textbf{RQ1}] \emph{Retrieval.} For TCS questions, how useful are the passages returned by
+lexical, dense, hybrid, mathematically normalized and pedagogically reranked retrievers over an
+openly licensed textbook corpus?
+\item[\textbf{RQ2}] \emph{Answers.} Holding the generator and prompt fixed, does adding retrieved
+passages change the rate of mathematically correct answers, relative to closed-book answering
+and to random passages, and does the effect differ between generators of very different size?
+\item[\textbf{RQ3}] \emph{Measurement.} Do common automatic scores (BLEU, ROUGE and a text-structure
+heuristic) and a six-criterion presentation rubric track judged correctness?
+\end{itemize}
+
+\paragraph{Contributions.}
+(1)~A fully reproducible pipeline over a corpus built only from openly licensed textbooks, with
+pinned checksums, deterministic chunking, exact (non-approximate) search, and every model request
+and response archived (\cref{sec:repro}).
+(2)~A matched comparison of eight retrievers and up to seven generation conditions, including
+closed-book, few-shot and random-passage controls, on \NQuestions{} distinct exam-style TCS
+questions with three generators from three model families, from a 4-bit model that runs on a
+laptop to a large hosted model.
+(3)~Correctness judgments by three LLM judges, none of which ever grades answers from its own
+model family, checked for test--retest consistency and order effects and compared with blinded
+human grades, together with a hand-checked audit of the benchmark's reference answers.
+(4)~A metric-validity analysis showing how well lexical scores, a structure heuristic and a
+presentation rubric track judged correctness.\ifarxiv{}
+(5)~A documented correction of v1.\fi
+
+% ==========================================================================================
+\section{Related Work}\label{sec:related}
+% ==========================================================================================
+\paragraph{RAG and education.}
+RAG conditions generation on passages retrieved from an external corpus
+\citep{lewis2020rag}; surveys cover its design space \citep{gao2023rag_survey} and its
+educational applications \citep{li2025rag,swacha2025rag}. Surveys of LLMs in computing education
+document both promise and persistent concerns about incorrect output
+\citep{raihan2024llmcs,wang2024llmedu}. We contribute a controlled measurement for one demanding
+domain rather than a new architecture.
+
+\paragraph{Retrieval components.}
+Our lexical baseline is Okapi BM25 \citep{robertson2009bm25}; the dense retriever uses an MPNet
+\citep{song2020mpnet} sentence encoder trained in the Sentence-BERT framework
+\citep{reimers2019sbert}; hybrids use reciprocal rank fusion \citep{cormack2009rrf}. Mathematical
+information retrieval has a long history of handling notation explicitly
+\citep{zanibbi2012math}; our normalization is a deliberately simple, rule-based instance of that
+idea, applied symmetrically to queries and passages.
+
+\paragraph{Context quality.}
+LLMs can be distracted by irrelevant context \citep{shi2023distracted} and use long contexts
+unevenly \citep{liu2024lost}; conversely, adding random documents has sometimes \emph{improved} RAG
+accuracy \citep{cuconasu2024noise}. A random-passage control is therefore needed to separate the
+effect of relevant evidence from the effect of extra context.
+
+\paragraph{Evaluation.}
+BLEU \citep{papineni2002bleu,post2018sacrebleu} and ROUGE \citep{lin2004rouge} measure overlap
+with a reference, which is a weak proxy when correct proofs can be phrased many ways. LLM judges
+scale correctness grading \citep{zheng2023judge} but have known biases, including position bias
+\citep{wang2023fair} and preference for their own generations \citep{panickssery2024self}; RAG-specific
+automatic evaluators also exist \citep{es2024ragas}. We mitigate these biases by design (a judge from
+another model family, blinded and shuffled answers) and measure the judge's consistency and its
+agreement with judges from other families.
+
+% ==========================================================================================
+\section{Benchmark and Corpus}\label{sec:data}
+% ==========================================================================================
+\paragraph{Questions.}
+The benchmark file has \VOneRows{} rows. Normalizing Unicode (NFC) and whitespace yields
+\NQuestions{} distinct questions; the \VOneDuplicateGroups{} repeated questions are merged and
+all of their reference answers kept (\NMultiRef{} questions have two references). Topics are
+asymptotic analysis (\NAsymptoticAnalysis{}), recurrences (\NRecurrences{}), dynamic programming
+(\NDynamicProgramming{}), graph algorithms (\NGraphAlgorithms{}), NP-completeness
+(\NNPCompleteness{}), divide and conquer (\NDivideAndConquer{}) and sorting (\NSorting{}). The
+distribution is unbalanced, so per-topic results for small topics are descriptive only. The
+reference answers were written by the author and have not been independently verified;
+the judge is told so and asked to check them (\cref{sec:refaudit}).
+
+\paragraph{Corpus.}
+\ifarxiv V1's knowledge base included copyrighted textbooks and course slides that cannot be
+redistributed, which makes it impossible to reproduce. V2 uses\else To keep every experiment
+redistributable, the knowledge base uses\fi{} only three openly licensed
+textbooks, each downloaded from its authors' official site and verified by SHA-256
+(\cref{tab:corpus}): Erickson's \emph{Algorithms} \citep{erickson2019}, Lehman, Leighton and
+Meyer's \emph{Mathematics for Computer Science} \citep{lehman2015mcs}, and Dinneen, Gimel'farb and
+Wilson's \emph{Introduction to Algorithms and Data Structures} \citep{dinneen2016dgw}. Front matter,
+bibliographies and indexes are excluded by fixed page ranges.
+
+\begin{table}[t]
+\centering\small
+\caption{Retrieval corpus (main-content pages only).}\label{tab:corpus}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}llrrr@{}}
+\toprule
+Source & Licence (CC) & Pages & Words & Chunks \\
+\midrule
+Erickson \citep{erickson2019} & BY 4.0 & \PagesErickson & \WordsErickson & \ChunksErickson \\
+Lehman et al.\ \citep{lehman2015mcs} & BY-NC-SA 3.0 & \PagesMcs & \WordsMcs & \ChunksMcs \\
+Dinneen et al.\ \citep{dinneen2016dgw} & BY-NC 3.0 & \PagesDgw & \WordsDgw & \ChunksDgw \\
+\midrule
+Total & & & & \NChunks \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Text extraction.}
+Text is extracted with PyMuPDF, span by span, and repaired in three ways (\cref{app:mathtime}).
+(i)~\emph{Superscripts.} PDF text layers do not mark exponents, so $4^x=O(2^x)$ would read
+``4x = O(2x)'' and $n^2$ would read ``n2''. A span set clearly smaller than its line and with a
+raised baseline is written as an exponent (\texttt{4\^{}x}, \texttt{2\^{}\{n-1\}}).
+(ii)~\emph{Private font encodings.} \emph{Mathematics for Computer Science} is typeset in MathTime
+fonts whose text layer uses a private encoding: $x = y + 1$ extracts as \texttt{x D y C 1} and
+$\Theta(n!)$ as \texttt{‚.nä/}. A font-conditional character map, derived by inspecting glyph contexts
+and checked against the book's own definitions, restores the symbols. Similar maps recover Erickson's
+edge arrows ($u\to v$) and the large delimiters of TeX extension fonts.
+(iii)~Any remaining control or private-use characters are bracket fragments or figure labels, and
+they are removed. Without these repairs the asymptotics and recurrence material, which dominates the
+benchmark, would be largely unreadable to both retrievers and generator. One ambiguity remains:
+in text-size MathTime symbol fonts the PDF maps both ``$\cdot$'' and ``$\to$'' to the same character,
+and we use the majority reading ``$\cdot$''.
+
+\paragraph{Chunking.}
+Each book's main-content pages are concatenated and cut into windows of 200 whitespace-delimited
+words with a 40-word overlap. Every chunk records
+its page span, and its identifier is derived from a hash of its source, offset and text, so two
+builds from the same PDFs produce byte-identical chunk files.
+
+\paragraph{Overlap screen.}
+Using shared word 8-grams, \NLeakQuestions{} questions and \NLeakReferences{} reference answers
+overlap some corpus passage. Such overlap reflects standard textbook phrasing as much as copying,
+but we report it so that readers can judge possible answer leakage.
+
+% ==========================================================================================
+\section{Methods}\label{sec:methods}
+% ==========================================================================================
+\begin{figure}[t]
+\centering
+\resizebox{\columnwidth}{!}{%
+\begin{tikzpicture}[every node/.style={font=\footnotesize},
+  box/.style={draw, rounded corners=2pt, align=center, inner sep=3pt, minimum height=8mm, fill=#1},
+  box/.default=white, arr/.style={-{Stealth[length=2mm]}, semithick}]
+\node[box=gray!10]   (q)    at (0,0)     {Question};
+\node[box=blue!8]    (norm) at (2.1,0)   {Math\\normalization};
+\node[box=blue!8]    (bm)   at (4.3,0.75) {BM25};
+\node[box=blue!8]    (de)   at (4.3,-0.75) {Dense\\(MPNet)};
+\node[box=blue!8]    (rrf)  at (6.2,0)   {RRF\\fusion};
+\node[box=blue!8]    (ped)  at (8.2,0)   {Pedagogical\\rerank};
+\node[box=gray!10]   (corp) at (1.5,-1.6) {Open corpus: 3 books,\\ \NChunks{} chunks};
+\node[box=green!10]  (llm)  at (8.2,-2.4) {Generator\\(fixed prompt)};
+\node[box=orange!12] (judge) at (8.2,-4.0) {Blind LLM judge\\(other family)};
+\node[box=orange!12] (hum)  at (4.3,-4.0) {Two more judges,\\human raters};
+\draw[arr] (q) -- (norm); \draw[arr] (norm) -- (bm); \draw[arr] (norm) -- (de);
+\draw[arr] (bm) -- (rrf); \draw[arr] (de) -- (rrf); \draw[arr] (rrf) -- (ped);
+\node[draw, dashed, rounded corners=3pt, inner sep=3pt, fit=(bm)(de)] (ret) {};
+\draw[arr] (corp.east) -- node[above, font=\scriptsize]{index} (ret.west |- corp.east);
+\draw[arr] (ped) -- node[right, font=\scriptsize]{top 4} (llm);
+\draw[arr] (q.south) |- (llm.west);
+\draw[arr] (llm) -- (judge); \draw[arr, dashed] (judge) -- node[above, font=\scriptsize]{agreement} (hum);
+\end{tikzpicture}}
+\caption{The AlgoRAG pipeline. Each retrieval stage can be switched off independently,
+giving the ablations in \cref{tab:conditions}; the closed-book and random-passage conditions
+bypass retrieval altogether. Every component drawn here is executed and evaluated.}
+\label{fig:pipeline}
+\end{figure}
+
+\subsection{Retrievers}\label{sec:retrievers}
+All retrievers return $k=4$ passages and search exhaustively, so their rankings are deterministic
+(ties broken by chunk identifier).
+\begin{itemize}
+\item \textbf{BM25}: Okapi BM25 ($k_1{=}1.2$, $b{=}0.75$, non-negative IDF) over lower-cased
+alphanumeric tokens \citep{robertson2009bm25}.
+\item \textbf{Dense}: cosine similarity between \texttt{all-mpnet-base-v2} embeddings (768
+dimensions, revision pinned) of the question and each chunk \citep{reimers2019sbert,song2020mpnet}.
+\item \textbf{Hybrid}: reciprocal rank fusion \citep{cormack2009rrf} of the top 50 BM25 and top 50
+dense results, $\mathrm{RRF}(d)=\sum_r 1/(60+\mathrm{rank}_r(d))$.
+\item \textbf{+ math normalization}: a deterministic rewrite applied to \emph{both} the question and
+every passage before indexing. It maps notational variants to shared tokens, so that
+\texttt{$\Theta$(n log n)}, \texttt{\textbackslash Theta(n\textbackslash log n)} and \texttt{theta(nlogn)}
+become identical, as do \texttt{n²}, \texttt{n\^{}2} and \texttt{n\^{}\{2\}}. Big-$O$ and little-$o$ stay
+distinct (\cref{app:norm}).
+\item \textbf{AlgoRAG (full)}: hybrid + math normalization, then the top 30 candidates are reranked by
+$s(d) = 0.7\,\mathrm{RRF}(d)/\max_{d'}\mathrm{RRF}(d') + 0.3\,p(d)$. The pedagogy score
+$p(d)=\tfrac13(t+e+(1-x))$ combines a topic match $t\in\{0,1\}$ (the passage contains a term from
+the lexicon of the topic predicted from the \emph{question text only}), an explanatory-language
+density $e$ and an exercise-list density $x$ (both clipped to $[0,1]$; \cref{app:ped}). All weights,
+including the 70/30 blend, were fixed before any experiment and were not tuned on the evaluation
+questions.
+\item \textbf{Random} (control): four chunks drawn uniformly, seeded by the question identifier.
+\end{itemize}
+
+\subsection{Generation conditions}
+\Cref{tab:conditions} lists the conditions. All share one system prompt (\cref{app:prompts}),
+which asks for a rigorous answer of at most 300 words with the key steps shown. Retrieval
+conditions prepend the four passages, labelled with source and page and introduced as possibly
+irrelevant. The prompt asks the model not to mention or cite the passages, so that the judge cannot
+infer the condition from the answer. The few-shot condition adds three worked demonstrations
+written for this study. None of them appears in the evaluation set, and their nearest evaluation questions
+are listed in \cref{app:prompts}.
+
+\begin{table}[t]
+\centering\small
+\caption{Generation conditions. Core conditions were run for all three generators, extended ones
+for DeepSeek and Mistral (the local Gemma run was limited to the core set).}\label{tab:conditions}
+\begin{tabular}{@{}llc@{}}
+\toprule
+Condition & Context given to the model & Set \\
+\midrule
+Closed book & none & core \\
+Random passages & 4 random chunks & core \\
+Dense & dense top 4 & core \\
+AlgoRAG (full) & hybrid + math + pedagogy top 4 & core \\
+Closed book, 3-shot & 3 worked demonstrations & ext. \\
+BM25 & BM25 top 4 & ext. \\
+Hybrid + math norm. & hybrid + math top 4 & ext. \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Generators.}
+Three instruction-tuned models from three families span a wide range of capability.
+\emph{DeepSeek-V4.1-Flash} (API model \texttt{deepseek-flash}) is a large hosted model; its reasoning
+(``thinking'') mode is disabled so that every generator answers directly.
+\emph{Mistral Small~3.2} (24B parameters, open weights, release \texttt{2506}) is served through
+OpenRouter, restricted to one provider's FP8 deployment (DeepInfra) with fallback to other providers
+disabled. OpenRouter's own generation records list \ProvMistralProviders{} as the provider of all
+\ProvMistralChecked{} archived Mistral requests.
+\emph{Gemma~4 E2B} (quantization-aware 4-bit build \texttt{gemma4:e2b-it-qat}, Ollama~0.40.18) runs
+locally on a laptop and is fully reproducible from its archived digest. All use temperature~0, seed~42
+and at most 900 output tokens; Gemma uses a 4{,}096-token context.
+
+\subsection{Judging}\label{sec:judging}
+\paragraph{Answers.}
+The primary judge is OpenAI \texttt{gpt-5-mini} (snapshot \texttt{2025-08-07}, low reasoning effort),
+from a family distinct from all three generators, which avoids self-preference
+\citep{panickssery2024self}. For each question and generator, the judge
+receives the question, the reference answer(s) labelled \emph{unverified, may contain errors}, and
+all of that generator's answers to the question, shuffled with a fixed seed and labelled only by
+letter. It grades each answer independently on a three-point correctness scale: 2, correct (right
+result, no substantive error or gap); 1, partially correct; 0, incorrect, unfinished or
+off-question. The primary outcome is the proportion of answers graded 2. The judge also applies
+six presentation criteria as explicit binary items: step-by-step
+exposition, notation, worked example, query coverage, explanation depth, and per-step
+justification. Finally, it flags references it believes are wrong. Batching a question's answers
+into one request keeps grading consistent across conditions; the prompt tells the judge to grade
+each answer on its own and not to rank them. The judge model accepts only its default sampling
+temperature, so its outputs are not deterministic; every raw judgment is archived, and re-analysis
+is exact.
+
+\paragraph{Passages.}
+For RQ1 the same judge rates every passage in the pooled top-4 results of all eight retrievers
+for a question (shuffled, unlabelled) as 2 (directly useful), 1 (topically related) or 0 (not
+useful). We report precision@4 (share of passages rated 2), success@4 (at least one rated 2) and
+nDCG@4 with gains $2^g{-}1$ \citep{jarvelin2002ndcg}, using all pooled judgments for the ideal ranking.
+
+\paragraph{Second and third judges.}
+Two further judges grade with the same prompts. \emph{Claude Haiku~5.5} (snapshot \texttt{20261007}, through OpenRouter, pinned to Anthropic's own
+endpoint, low reasoning effort) grades every answer of every generator and
+every passage pool. \emph{DeepSeek-V4.1-Flash} grades every passage pool and the answers of Gemma and
+Mistral; it never grades its own answers. The pipeline enforces this rule: each model carries a
+family label, and a judge cannot be run on answers from its own family. We report exact agreement and
+Cohen's $\kappa$ \citep{cohen1968kappa} with the primary judge, and recompute every comparison under
+each judge's grades. The primary judge also re-grades every answer batch, and a seeded sample of passage
+pools, with the items in a new random order, which measures order sensitivity and test--retest
+consistency.
+
+\paragraph{Human validation.}
+Independent raters who have passed a university algorithms course grade a blinded sample of
+answers on the judge's 0/1/2 scale. The design was fixed before any human grade was seen
+(\cref{app:human}): 40 answers per generator, stratified by the primary judge's grade so that partially
+correct and incorrect answers are well represented, no question repeated within a generator, dealt
+into three balanced sets of 40, and each set graded by at least two raters. Raters see the question,
+the reference answers (marked unverified) and one answer, never the system, the condition or any
+judge's grade. We report inter-rater reliability as Krippendorff's $\alpha$ \citep{krippendorff2011},
+the reliability with each judge added as one more rater, and each judge's agreement with the human
+majority.
+
+\paragraph{Automatic scores (RQ3).}
+We score every judged answer against the reference answer(s) with sentence-level BLEU-4 and chrF
+(SacreBLEU \citep{post2018sacrebleu}; exponential smoothing and effective order, signatures released),
+ROUGE-1, ROUGE-2 and ROUGE-L F1 \citep{lin2004rouge}, and the cosine similarity of the answer's and the
+reference's embeddings under the retrieval encoder; with two references, each score takes the better one.
+We also compute a text-structure heuristic that rewards surface features often associated with good
+explanations, a weighted sum of the number of enumerated steps (capped at five), reasoning keywords,
+an example keyword and notation symbols, with weights $0.30$, $0.30$, $0.15$ and $0.25$\ifarxiv{} (the ``pedagogical quality'' score of v1,
+\cref{sec:changes})\fi, together with answer length in words and the judge's six-criterion rubric.
+
+\subsection{Statistics}
+The unit of analysis is the question. Conditions are compared within a generator on the same
+questions. Proportions carry 95\% percentile bootstrap intervals (10{,}000 resamples over
+questions, seed 7). Paired differences in the correct rate use the paired bootstrap and the exact
+McNemar test \citep{mcnemar1947}. Four primary contrasts were fixed in advance for each generator:
+AlgoRAG vs.\ closed book, AlgoRAG vs.\ dense, dense vs.\ closed book, and random vs.\ closed book.
+Their $p$-values are Holm-adjusted within each generator \citep{holm1979}. All other comparisons
+are exploratory. For RQ3, the area under the ROC curve (AUROC) of each automatic score for
+separating fully correct answers from the rest carries a cluster-bootstrap interval that resamples
+whole questions, because the answers to one question are not independent.
+
+% ==========================================================================================
+\section{Results}\label{sec:results}
+% ==========================================================================================
+\input{sections/results}
+
+% ==========================================================================================
+\section{Discussion}\label{sec:discussion}
+% ==========================================================================================
+\input{sections/discussion}
+
+% ==========================================================================================
+\section{Limitations and Threats to Validity}\label{sec:limits}
+% ==========================================================================================
+\begin{itemize}
+\item \textbf{Judge, not ground truth.} Correctness is graded by LLMs. We mitigate known biases
+(judges from families distinct from the generator they grade, blinding, shuffled order), and we report
+agreement between three judges, test--retest consistency and position effects. % HUMAN-LIMITATION: final wording depends on whether human grades are imported
+All judges can share a blind spot, so absolute correct rates should be read as judge estimates; paired
+differences between conditions graded by the same judge are less exposed to a constant judge bias.
+\item \textbf{References.} The reference answers were written by the author and are
+unverified; some are wrong (\cref{sec:refaudit}). The judge is instructed to verify them, not to
+trust them.
+\item \textbf{Benchmark.} \NQuestions{} questions from one course context, dominated by asymptotic
+analysis, with small topics (sorting, divide and conquer) too small for per-topic inference.
+\item \textbf{Hosted model drift.} Hosted models (DeepSeek, Mistral through OpenRouter, and the
+judges) can change behind a fixed name, and seeds do not make their outputs deterministic. We pin what
+the providers allow (the gpt-5-mini snapshot, a single Mistral deployment with no fallback) and archive
+every request and response, so the analysis is exact even when a rerun would not be. The local Gemma
+run is pinned by digest.
+\item \textbf{Corpus.} Three open textbooks are not a course's full materials. Results may differ
+with lecture notes or solution banks. Text extraction is imperfect: one glyph remains ambiguous
+in one book, nested exponents (e.g.\ $3^{f(n)}$) are not always recovered, displayed equations lose
+their two-dimensional layout, and tables lose their column structure. Such artifacts appear in the
+passages behind some of the small model's errors (\cref{app:examples}), so a cleaner corpus may reduce
+the accuracy drop we report; it would not explain why relevant passages fail to help the larger models.
+\item \textbf{No learning outcomes.} We measure answer correctness, not whether students learn.
+No claim about educational effectiveness is made.
+\end{itemize}
+
+% ==========================================================================================
+\section{Reproducibility}\label{sec:repro}
+% ==========================================================================================
+Everything needed to regenerate this paper is in the repository.\footnote{\url{https://github.com/Sushan-Adhikari/AlgoRAG}; the command sequence is in \texttt{docs/REPRODUCE.md}.}
+\begin{itemize}
+\item \emph{Exact re-analysis}: every number, table and figure is generated by
+\texttt{python -m algorag.analysis} from archived JSONL files. Numbers in the text are LaTeX macros
+emitted by the same script, not typed by hand.
+\item \emph{Corpus and retrieval}: the PDFs are fetched from their official URLs and rejected unless
+their SHA-256 matches. Extraction and chunking are deterministic, embeddings use a pinned model
+revision, and search is exact.
+\item \emph{Generation and judging}: every request body and raw response is appended to a
+content-addressed log, keyed by the SHA-256 of the request, so interrupted runs resume without
+duplicates and changed requests can never be confused with old ones.
+\item \emph{Tests}: unit tests cover normalization, extraction remapping, chunking, retrieval
+(BM25, RRF, reranking, determinism), prompt blinding, few-shot overlap, the response cache and every
+statistic.
+\end{itemize}
+
+\ifarxiv
+% ==========================================================================================
+\section{Changes from Version 1}\label{sec:changes}
+% ==========================================================================================
+An audit of v1's code and archived outputs found that several reported results do not mean what
+the text says. We list the corrections, the evidence and their consequences. The archived v1
+outputs were rescored with a tested script; every number below is regenerated from them.
+\begin{enumerate}
+\item \textbf{BLEU-4 was not zero.} A dictionary-key mismatch made every stored BLEU value $0$.
+The corpus BLEU-4 of the archived answers is \VOneCorpusBleu{} (SacreBLEU, 0--1 scale). The v1
+explanation that ``$n$-gram metrics cannot match proofs'' is withdrawn as a description of that
+result.
+\item \textbf{``Pedagogical quality'' was not a six-criterion rubric.} V1 described the mean of six
+binary criteria, but the code computed $0.30\,$steps $+\,0.30\,$reasoning markers $+\,0.15\,$example
+keyword $+\,0.25\,$notation count. Recomputing this four-component heuristic reproduces v1's
+\VOneHeuristic{} exactly for all \VOneRows{} rows. Its notation term saturated for all
+\VOneNotationRows{} rows. V1's per-criterion percentages are withdrawn. V2 applies the six criteria
+as written, through the judge, and tests both scores against correctness (\cref{sec:validity}).
+\item \textbf{``Semantic similarity'' was word overlap.} The reported \VOneWordOverlap{} is the
+shared lower-cased word types divided by the larger set size, not an embedding cosine.
+\item \textbf{``100\% success'' meant ``returned text''.} The flag was set whenever a call returned. It
+did not check correctness or enforce the stated 240-second limit.
+\item \textbf{\VOneRows{} rows are \VOneDistinct{} questions}, with \VOneDuplicateGroups{} repeats.
+\item \textbf{Components described but not run.} The trained entity recognizer, sparse/hybrid
+retrieval, fine-tuned embeddings, knowledge graph and post-processing checks were not part of
+the evaluated code. V2 implements and ablates hybrid retrieval, math normalization and
+pedagogical reranking, and makes no claim about the others.
+\item \textbf{Corpus description.} The v1 corpus contained the 2nd (2001), not 3rd, edition of
+Cormen et al., and did not contain Sipser's textbook. The counts of slides, problems and
+templates could not be verified. Because the copyrighted files cannot be redistributed, v2 uses
+the open corpus of \cref{sec:data}.
+\item \textbf{Citations.} Several v1 citations did not support the sentences they were attached to
+(e.g.\ intelligent-tutoring meta-analyses cited for properties of lexical metrics). They are
+removed. Every reference in v2 was checked against its DOI or arXiv record.
+\end{enumerate}
+V1's conclusions about correctness, pedagogical quality and per-topic strengths are withdrawn and
+replaced by the findings of \cref{sec:results}.
+\fi

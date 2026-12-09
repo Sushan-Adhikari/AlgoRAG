@@ -1,0 +1,32 @@
+[2026-12-08T13:00:48Z] 1. primary judge (gpt-5-mini): DeepSeek answers
+[2026-12-08T13:00:48Z] OpenAI spend so far $0.1276
+=== pass 1: judge-answers --judge openai --generators deepseek --workers 6 (2026-12-08T13:00:48Z)
+judge answers openai: 25/170 done, 0 failed
+judge answers openai: 50/170 done, 0 failed
+judge answers openai: 75/170 done, 0 failed
+judge answers openai: 100/170 done, 0 failed
+judge answers openai: 125/170 done, 0 failed
+judge answers openai: 150/170 done, 0 failed
+judge answers openai: 170/170 done, 0 failed
+last: judge answers openai: 170/170 done, 0 failed
+=== complete
+[2026-12-08T13:05:20Z] 2. primary judge (gpt-5-mini): passages
+[2026-12-08T13:05:21Z] OpenAI spend so far $0.4843
+=== pass 1: judge-passages --judge openai --workers 6 (2026-12-08T13:05:21Z)
+judge passages openai: 25/170 done, 0 failed
+judge passages openai: 50/170 done, 0 failed
+judge passages openai: 75/170 done, 0 failed
+judge passages openai: 100/170 done, 0 failed
+judge passages openai: 125/170 done, 0 failed
+judge passages openai: 150/170 done, 0 failed
+judge passages openai: 170/170 done, 0 failed
+last: judge passages openai: 170/170 done, 0 failed
+=== complete
+[2026-12-08T13:09:06Z] 2b. primary judge re-run with reshuffled passages (test-retest), seeded sample
+[2026-12-08T13:09:07Z] OpenAI spend so far $0.9055
+=== pass 1: judge-passages --judge openai_reshuffled --sample 30 --workers 6 (2026-12-08T13:09:07Z)
+judge passages openai_reshuffled: 25/30 done, 0 failed
+judge passages openai_reshuffled: 30/30 done, 0 failed
+last: judge passages openai_reshuffled: 30/30 done, 0 failed
+=== complete
+[2026-12-08T13:09:48Z] 3. waiting for Gemma generation

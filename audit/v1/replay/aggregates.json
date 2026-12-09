@@ -1,0 +1,68 @@
+{
+  "analysis": "archival_replay",
+  "metrics_version": "archival-v2.1",
+  "response_rows": 179,
+  "distinct_question_strings": 170,
+  "duplicate_groups": 9,
+  "repeated_rows_after_first": 9,
+  "stored_success_flags_true": 179,
+  "stored_responses_nonempty": 179,
+  "recorded_wall_seconds": {
+    "mean": 37.97450332801435,
+    "median": 37.532236099243164,
+    "min": 18.616640329360962,
+    "max": 66.26590275764465
+  },
+  "mean_row_overlap": {
+    "sentence_bleu_max_order_4": 0.024667587708100885,
+    "rouge_1_f1": 0.09628321115769771,
+    "rouge_2_f1": 0.028538198136387378,
+    "rouge_l_f1": 0.06826648044692737,
+    "lexical_set_overlap_max": 0.07517598131177443
+  },
+  "corpus_bleu_4": 0.024657642559960724,
+  "corpus_bleu_signature": "nrefs:1|case:mixed|eff:no|tok:13a|smooth:exp|version:2.5.1",
+  "positive_sentence_bleu_rows": 179,
+  "mean_structure_heuristic": 0.7620111731843575,
+  "example_indicator_rows": 111,
+  "max_notation_indicator_rows": 179,
+  "answer_word_counts": {
+    "median_candidate": 607,
+    "median_reference": 59
+  },
+  "topics": {
+    "asymptotic_analysis": {
+      "response_rows": 89,
+      "distinct_question_strings": 82
+    },
+    "divide_and_conquer": {
+      "response_rows": 8,
+      "distinct_question_strings": 8
+    },
+    "dynamic_programming": {
+      "response_rows": 17,
+      "distinct_question_strings": 17
+    },
+    "graph_algorithms": {
+      "response_rows": 21,
+      "distinct_question_strings": 21
+    },
+    "np_completeness": {
+      "response_rows": 21,
+      "distinct_question_strings": 21
+    },
+    "recurrence_relations": {
+      "response_rows": 17,
+      "distinct_question_strings": 17
+    },
+    "sorting_algorithms": {
+      "response_rows": 6,
+      "distinct_question_strings": 4
+    }
+  },
+  "input_sha256": {
+    "evaluation/test_datasets/exam_questions/evaluation_dataset.json": "be267e1717ea61597196187667343636a87ecb3a1a7521e29906f0c709037bae",
+    "paper_results/detailed_results_20260103_141816.json": "64d5c707b648954416e6440d31d30027d310be25df386807dba65fd3f16d7241"
+  },
+  "historical_git_revision": "767959ea1114b1158445556f4598ba49d7541d72"
+}

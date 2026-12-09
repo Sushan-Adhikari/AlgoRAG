@@ -1,0 +1,57 @@
+{
+  "chunk_overlap_words": 40,
+  "chunk_size_words": 200,
+  "chunk_unit": "whitespace-delimited words",
+  "chunks_jsonl_sha256": "667ba09aa16b92a4314bbee3d7de1a0d3d386bb8d3339378515ddf7029197156",
+  "extractor": "PyMuPDF get_text('dict') with MathTime remap; see algorag/corpus.py",
+  "n_chunks": 3129,
+  "pymupdf_version": "1.26.5",
+  "schema_version": 2,
+  "sources": [
+    {
+      "authors": "Jeff Erickson",
+      "chunks": 996,
+      "edition": "1st edition, June 2019",
+      "first_page": 18,
+      "last_page": 445,
+      "license": "CC BY 4.0",
+      "license_url": "https://creativecommons.org/licenses/by/4.0/",
+      "pages_with_text": 422,
+      "sha256": "00295b82ff725c52a71351a0bb1ee1bdb1584e594a62395d3fb382aefd0f4d42",
+      "source_id": "erickson",
+      "title": "Algorithms",
+      "url": "https://jeffe.cs.illinois.edu/teaching/algorithms/book/Algorithms-JeffE.pdf",
+      "words": 159343
+    },
+    {
+      "authors": "Eric Lehman, F. Thomson Leighton, Albert R. Meyer",
+      "chunks": 1671,
+      "edition": "revised 18 May 2015 (MIT OpenCourseWare 6.042J, Spring 2015)",
+      "first_page": 9,
+      "last_page": 900,
+      "license": "CC BY-NC-SA 3.0",
+      "license_url": "https://creativecommons.org/licenses/by-nc-sa/3.0/",
+      "pages_with_text": 878,
+      "sha256": "a07e73979a55f0be10633fcba12c0195f4475288a9b84331c8eb0de0e0a1571a",
+      "source_id": "mcs",
+      "title": "Mathematics for Computer Science",
+      "url": "https://ocw.mit.edu/courses/6-042j-mathematics-for-computer-science-spring-2015/mit6_042js15_textbook.pdf",
+      "words": 267295
+    },
+    {
+      "authors": "Michael J. Dinneen, Georgy Gimel'farb, Mark C. Wilson",
+      "chunks": 462,
+      "edition": "4th edition, 2016 (open e-book of the text whose 2nd edition was in the V1 corpus)",
+      "first_page": 14,
+      "last_page": 232,
+      "license": "CC BY-NC 3.0",
+      "license_url": "https://creativecommons.org/licenses/by-nc/3.0/",
+      "pages_with_text": 219,
+      "sha256": "f2cd708e031eb62d17b52f258a53a82b07bbed3bcc247ffcf19e0c2e7000e402",
+      "source_id": "dgw",
+      "title": "Introduction to Algorithms and Data Structures",
+      "url": "https://www.cs.auckland.ac.nz/textbookCS220/ebook/DGW2016.pdf",
+      "words": 73821
+    }
+  ]
+}
