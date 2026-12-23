@@ -84,3 +84,4 @@ paper/*.synctex.gz
 paper/main.pdf
 paper/main_*.pdf
 paper/main_journal.*
+paper/main_anon.*

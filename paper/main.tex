@@ -5,6 +5,7 @@
 \usepackage{microtype}
 \usepackage{amsmath}
 \usepackage{booktabs}
+\usepackage{array}
 \usepackage{graphicx}
 \usepackage{xcolor}
 \usepackage{enumitem}
@@ -18,20 +19,31 @@
 \setlist{leftmargin=*,itemsep=1pt,topsep=2pt}
 \captionsetup{font=small,labelfont=bf}
 \setlength{\textfloatsep}{8pt plus 2pt minus 2pt}
-\hypersetup{pdftitle={AlgoRAG: A Controlled and Reproducible Evaluation of Retrieval-Augmented Generation for Theoretical Computer Science Questions},pdfauthor={Sushan Adhikari}}
+\hypersetup{pdftitle={AlgoRAG: A Controlled and Reproducible Evaluation of Retrieval-Augmented Generation for Theoretical Computer Science Questions}}
 
-% Build switch. \arxivtrue: the arXiv version (v2 of arXiv:2609.14572), which documents the corrections
+% Build switches. \arxivtrue: the arXiv version (v2 of arXiv:2609.14572), which documents the corrections
 % to v1. \arxivfalse: the stand-alone manuscript for journal or conference submission.
+% \anontrue (implies \arxivfalse): the same manuscript with author, affiliation and repository link removed,
+% for double-blind review.
 \newif\ifarxiv
 \arxivtrue
+\newif\ifanon
+\anonfalse
+\ifanon\arxivfalse\fi
+\newcommand{\refauthor}{\ifanon the authors\else the author\fi}
 
 \input{generated/macros.tex}
 \input{generated/v1_replay.tex}
 
 \title{\bfseries AlgoRAG: A Controlled and Reproducible Evaluation of\\ Retrieval-Augmented Generation for Theoretical Computer Science Questions}
+\ifanon
+\author{Anonymous submission}
+\else
 \author{Sushan Adhikari\\
 \small Department of Computer Science and Engineering, Kathmandu University, Dhulikhel, Nepal\\
 \small \href{mailto:sushan.adhikari2060@gmail.com}{sushan.adhikari2060@gmail.com}}
+\hypersetup{pdfauthor={Sushan Adhikari}}
+\fi
 \ifarxiv
 \date{\small Version 2, December 2026. This version replaces the evaluation of v1; see \cref{sec:changes}.}
 \else

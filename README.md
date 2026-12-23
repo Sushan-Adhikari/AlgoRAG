@@ -72,8 +72,9 @@ judging, are described in [docs/REPRODUCE.md](docs/REPRODUCE.md).
 The v1 demo application (FastAPI backend and React frontend) is no longer on this branch; it is preserved
 at the [`v1.0`](https://github.com/Sushan-Adhikari/AlgoRAG/tree/v1.0) tag.
 
-`paper/main.tex` has one switch: `\arxivtrue` builds the arXiv version, which includes the changes from
-v1; `\arxivfalse` builds the stand-alone manuscript for journal or conference submission.
+`paper/main.tex` has two switches: `\arxivtrue` builds the arXiv version, which includes the changes from
+v1; `\arxivfalse` builds the stand-alone manuscript for journal or conference submission; `\anontrue`
+builds that manuscript without author, affiliation or repository link, for double-blind review.
 
 ## Licences
 

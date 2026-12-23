@@ -160,8 +160,9 @@ def write_report(results: dict, cfg: dict, out: Path) -> None:
         rows = []
         for key, label in names.items():
             m = mv["by_metric"][key]
+            places = 0 if key == "words" else 2  # a length in words is shown as a whole number
             rows.append(f"{label} & {_num(m['auroc_correct'], 2)} & {_num(m['spearman_score'], 2)} & "
-                        f"{_num(m['mean_correct'], 2)} & {_num(m['mean_incorrect'], 2)} \\\\")
+                        f"{_num(m['mean_correct'], places)} & {_num(m['mean_incorrect'], places)} \\\\")
             macros[_macro_name("Auroc", key)] = _num(m["auroc_correct"], 2)
             macros[_macro_name("Rho", key)] = _num(m["spearman_score"], 2)
             macros[_macro_name("MeanCorrect", key)] = _num(m["mean_correct"], 2)
@@ -276,10 +277,13 @@ def write_report(results: dict, cfg: dict, out: Path) -> None:
         macros["NRefUnreviewed"] = str(len(ra.get("unreviewed", [])))
         if ra.get("items"):
             label = {"error": "error", "minor": "minor", "correct": "not confirmed"}
-            rows = [f"{_tex(i['question'])} & {label[i['verdict']]} & {_tex(i['note'])} \\\\"
+            # question_tex / note_tex: the same text hand-typeset in LaTeX; plain text is escaped otherwise
+            rows = [f"{i.get('question_tex') or _tex(i['question'])} & {label[i['verdict']]} & "
+                    f"{i.get('note_tex') or _tex(i['note'])} \\\\"
                     for i in sorted(ra["items"], key=lambda i: ("error", "minor", "correct").index(i["verdict"]))]
+            rag = ">{\\raggedright\\arraybackslash}"
             tables["reference_audit"] = "\n".join([
-                "\\begin{tabular}{p{0.24\\linewidth}lp{0.56\\linewidth}}", "\\toprule",
+                f"\\begin{{tabular}}{{{rag}p{{0.24\\linewidth}}l{rag}p{{0.56\\linewidth}}}}", "\\toprule",
                 "Question & Verdict & Finding \\\\", "\\midrule", *rows, "\\bottomrule", "\\end{tabular}"])
     for other, agreement in results.get("judge_agreement", {}).items():
         macros[_macro_name("Agree", other, "N")] = str(agreement["n"])
