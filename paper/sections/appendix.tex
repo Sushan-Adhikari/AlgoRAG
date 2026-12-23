@@ -140,7 +140,11 @@ statistics are therefore reported for this sample, not for the full answer popul
 background (passed or taught a university algorithms course) and then grade each answer on the judge's
 three-point scale, with the scale definitions repeated on every page. They may flag a reference answer as
 wrong. They see the question, the reference answers labelled as unverified, and the answer; they never
-see the system, the condition or any judge's grade. Raters were asked to work alone and without AI tools.
+see the system, the condition or any judge's grade. Answers are shown exactly as the judges saw them,
+including any Markdown and \LaTeX{} markup, which the guide tells raters to read as the math it stands
+for. Raters were asked to work alone and without AI tools. Responses from raters who report neither
+passing nor teaching an algorithms course are excluded, and rater codes are replaced by pseudonyms
+before the labels are released.
 
 \textbf{Analysis.} Inter-rater reliability is Krippendorff's $\alpha$ \citep{krippendorff2011} on the
 ordinal 0/1/2 grades over answers graded by at least two raters (the implementation reproduces the

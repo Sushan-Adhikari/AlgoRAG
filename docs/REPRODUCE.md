@@ -112,7 +112,7 @@ raters who never see the system, condition or any judge's grade.
 # writes experiments/human/items.json, key.json (never shown to raters), rater_guide.txt and create_forms.gs
 ```
 
-Open https://script.google.com, create a project, paste `experiments/human/create_forms.gs`, run `createForms`
+Open https://script.google.com, create a project, paste `experiments/human/create_forms.gs`, run `createNextPart` (repeat until the log says all sets are complete)
 and copy the three form links from the execution log. When the raters are done, download each response
 sheet as CSV (File > Download > CSV) and import them:
 

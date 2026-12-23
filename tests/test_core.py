@@ -325,17 +325,25 @@ class HumanValidationTests(unittest.TestCase):
             with (tmp / "set1.csv").open("w", newline="", encoding="utf-8") as handle:
                 writer = csv.writer(handle)
                 writer.writerow(header)
-                for rater, grades in raters.items():
-                    row = ["2026/12/09 10:00:00", rater, "I have passed a university course on algorithms"]
+                passed = "I have passed a university course on algorithms"
+                rows = [("TEST", passed, ["0 = Incorrect"] * 3), ("ab", passed, raters["ab"]),
+                        ("EF", "Neither", ["2 = Correct"] * 3), ("CD", passed, raters["CD"])]
+                for rater, background, grades in rows:
+                    row = ["2026/12/09 10:00:00", rater, background]
                     for g in grades:
                         row += [g, "Looks correct", ""]
                     writer.writerow(row)
-            with mock.patch.object(human, "HUMAN", tmp), mock.patch("algorag.human.write_jsonl") as write:
+            with mock.patch.object(human, "HUMAN", tmp), mock.patch("algorag.human.write_jsonl") as write, \
+                    mock.patch("algorag.human.write_json") as write_json:
                 human.import_responses([str(tmp / "set1.csv")])
                 labels = write.call_args.args[1]
-            self.assertEqual(len(labels), 6)
-            self.assertEqual({r["rater"] for r in labels}, {"AB", "CD"})
-            self.assertEqual([r["score"] for r in labels if r["rater"] == "AB"], [2, 1, 0])
+                written = {call.args[0].name: call.args[1] for call in write_json.call_args_list}
+            self.assertEqual(len(labels), 6)  # TEST skipped, the rater without the course excluded
+            self.assertEqual({r["rater"] for r in labels}, {"R1", "R2"})  # no initials in the labels
+            self.assertEqual([r["score"] for r in labels if r["rater"] == "R1"], [2, 1, 0])
+            self.assertEqual(written["rater_codes.local.json"], {"AB": "R1", "CD": "R2"})
+            self.assertEqual(written["import_summary.json"],
+                             {"responses": 4, "skipped_test": 1, "excluded_background": 1, "raters": 2})
             judge = {("gemma", f"q{i}", "dense"): {"score": s} for i, s in ((1, 2), (2, 1), (3, 0))}
             result = human_validation(labels, {"openai": judge})
             self.assertEqual(result["n_items"], 3)
