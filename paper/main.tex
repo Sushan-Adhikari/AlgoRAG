@@ -10,6 +10,7 @@
 \usepackage{xcolor}
 \usepackage{enumitem}
 \usepackage{caption}
+\raggedbottom
 \usepackage{tikz}
 \usetikzlibrary{positioning,arrows.meta,fit}
 \usepackage[numbers,sort&compress]{natbib}
@@ -19,7 +20,14 @@
 \setlist{leftmargin=*,itemsep=1pt,topsep=2pt}
 \captionsetup{font=small,labelfont=bf}
 \setlength{\textfloatsep}{8pt plus 2pt minus 2pt}
-\hypersetup{pdftitle={AlgoRAG: A Controlled and Reproducible Evaluation of Retrieval-Augmented Generation for Theoretical Computer Science Questions}}
+\renewcommand{\topfraction}{0.9}
+\renewcommand{\dbltopfraction}{0.9}
+\renewcommand{\textfraction}{0.1}
+\renewcommand{\floatpagefraction}{0.8}
+\renewcommand{\dblfloatpagefraction}{0.8}
+\setcounter{topnumber}{3}
+\setcounter{dbltopnumber}{2}
+\hypersetup{pdftitle={Does Retrieval Help Language Models Answer Theoretical Computer Science Questions? A Controlled Evaluation}}
 
 % Build switches. \arxivtrue: the arXiv version (v2 of arXiv:2609.14572), which documents the corrections
 % to v1. \arxivfalse: the stand-alone manuscript for journal or conference submission.
@@ -35,7 +43,7 @@
 \input{generated/macros.tex}
 \input{generated/v1_replay.tex}
 
-\title{\bfseries AlgoRAG: A Controlled and Reproducible Evaluation of\\ Retrieval-Augmented Generation for Theoretical Computer Science Questions}
+\title{\bfseries Does Retrieval Help Language Models Answer\\ Theoretical Computer Science Questions?\\ A Controlled Evaluation}
 \ifanon
 \author{Anonymous submission}
 \else

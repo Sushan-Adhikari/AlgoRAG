@@ -2,6 +2,38 @@
 each condition. \Cref{tab:contrasts} gives the paired comparisons, and \cref{fig:retrieval_effect} shows
 every condition's change relative to closed book side by side for the three generators.
 
+\begin{table*}[t]
+\centering\small
+\caption{RQ2: share of answers judged fully correct (score 2) and at least partially correct (score
+$\geq 1$), with 95\% bootstrap intervals over questions; truncated answers hit the 900-token limit.}\label{tab:generation}
+\input{generated/table_generation.tex}
+\end{table*}
+
+\begin{table*}[t]
+\centering\small
+\caption{Paired comparisons of the fully-correct rate (percentage points; bootstrap 95\% interval).
+Discordant: questions correct only under the first / only under the second condition. $p$: exact
+McNemar test; $p_{\text{Holm}}$: Holm-adjusted over the four pre-specified contrasts of each generator.
+$^\dagger$Exploratory.}\label{tab:contrasts}
+\input{generated/table_contrasts.tex}
+\end{table*}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.9\textwidth]{generated/fig_correctness.pdf}
+\caption{Share of answers judged fully correct by the primary judge, with 95\% bootstrap intervals
+over questions. Hollow markers: no retrieval, few-shot or random passages; filled markers: retrieved
+passages. The dashed line marks each generator's closed-book rate.}\label{fig:correctness}
+\end{figure*}
+
+\begin{figure}[t]
+\centering
+\includegraphics{generated/fig_retrieval_effect.pdf}
+\caption{Change in the fully-correct rate relative to closed book, per condition and generator
+(percentage points, paired bootstrap 95\% intervals). Intervals left of zero mean the passages
+lowered accuracy.}\label{fig:retrieval_effect}
+\end{figure}
+
 \paragraph{DeepSeek-V4.1-Flash.}
 The hosted model is near the ceiling without any retrieval: \DeepseekClosedBookCorrect\% of its
 closed-book answers are fully correct (95\% CI \DeepseekClosedBookCorrectLo--\DeepseekClosedBookCorrectHi),
@@ -75,35 +107,3 @@ $p = \BlindGemmaPDenseClosedBook$).
 retrieval, yet the same passages do not hurt it, and its justification errors do not rise with dense
 passages (\cref{tab:errors}). What distinguishes Gemma is not a lack of knowledge the passages could
 fill, but, plausibly, a limited ability to use loosely matched context in a proof without being led by it.
-
-\begin{table*}[t]
-\centering\small
-\caption{RQ2: share of answers judged fully correct (score 2) and at least partially correct (score
-$\geq 1$), with 95\% bootstrap intervals over questions; truncated answers hit the 900-token limit.}\label{tab:generation}
-\input{generated/table_generation.tex}
-\end{table*}
-
-\begin{table*}[t]
-\centering\small
-\caption{Paired comparisons of the fully-correct rate (percentage points; bootstrap 95\% interval).
-Discordant: questions correct only under the first / only under the second condition. $p$: exact
-McNemar test; $p_{\text{Holm}}$: Holm-adjusted over the four pre-specified contrasts of each generator.
-$^\dagger$Exploratory.}\label{tab:contrasts}
-\input{generated/table_contrasts.tex}
-\end{table*}
-
-\begin{figure*}[t]
-\centering
-\includegraphics[width=0.9\textwidth]{generated/fig_correctness.pdf}
-\caption{Share of answers judged fully correct by the primary judge, with 95\% bootstrap intervals
-over questions. Hollow markers: no retrieval, few-shot or random passages; filled markers: retrieved
-passages. The dashed line marks each generator's closed-book rate.}\label{fig:correctness}
-\end{figure*}
-
-\begin{figure}[t]
-\centering
-\includegraphics{generated/fig_retrieval_effect.pdf}
-\caption{Change in the fully-correct rate relative to closed book, per condition and generator
-(percentage points, paired bootstrap 95\% intervals). Intervals left of zero mean the passages
-lowered accuracy.}\label{fig:retrieval_effect}
-\end{figure}

@@ -7,7 +7,7 @@ dense, hybrid, with and without mathematical normalization, a pedagogical rerank
 generators, from a 4-bit model with 2B effective parameters running on a laptop to a large hosted model. Each generator answers
 with the same prompt closed-book, with few-shot examples, with random passages and with retrieved
 passages, and three LLM judges, none from the family of the generator it grades, assess mathematical
-correctness blind to the condition. Retrieval itself works: the full pipeline reaches nDCG@4
+correctness blind to the condition. Retrieval itself works: the full pipeline (AlgoRAG) reaches nDCG@4
 \RetAlgoragNdcg, and normalization measurably helps lexical retrieval. Answers do not improve: no
 retrieval condition significantly raises any generator's correct rate under any judge. For the smallest
 model, retrieval hurts: dense passages lower its fully-correct rate from \GemmaClosedBookCorrect\% to

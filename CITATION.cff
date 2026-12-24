@@ -4,7 +4,7 @@
 cff-version: 1.2.0
 message: "If you use this software or dataset, please cite it as below."
 type: software
-title: "AlgoRAG: A Controlled and Reproducible Evaluation of Retrieval-Augmented Generation for Theoretical Computer Science Questions"
+title: "AlgoRAG: code and data for the paper \"Does Retrieval Help Language Models Answer Theoretical Computer Science Questions? A Controlled Evaluation\""
 authors:
   - family-names: "Adhikari"
     given-names: "Sushan"
@@ -32,7 +32,7 @@ version: "2.0.0"
 date-released: "2026-12-09"
 preferred-citation:
   type: article
-  title: "AlgoRAG: A Controlled and Reproducible Evaluation of Retrieval-Augmented Generation for Theoretical Computer Science Questions"
+  title: "Does Retrieval Help Language Models Answer Theoretical Computer Science Questions? A Controlled Evaluation"
   authors:
     - family-names: "Adhikari"
       given-names: "Sushan"
