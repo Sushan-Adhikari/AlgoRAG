@@ -128,6 +128,7 @@ Every reference answer that the primary judge flagged as possibly wrong, with ou
 \input{generated/table_reference_audit.tex}
 \end{center}
 
+\ifhuman
 \section{Human validation protocol}\label{app:human}
 \textbf{Sample.} \texttt{python -m algorag.human packet} draws 40 answers per generator with a fixed seed
 (11), stratified by the primary judge's grade (8 graded 0, 10 graded 1, 22 graded 2; a shortfall in one
@@ -153,6 +154,31 @@ with the judge as one more rater, the quadratic-weighted $\kappa$ between the ju
 judge's agreement with the human majority on whether an answer is fully correct (ties excluded).
 
 \input{generated/human_status}
+\else
+\section{Planned human validation}\label{app:human}
+\textbf{Sample.} \texttt{python -m algorag.human packet} draws 40 answers per generator with a fixed seed
+(11), stratified by the primary judge's grade (8 graded 0, 10 graded 1, 22 graded 2; a shortfall in one
+stratum is filled from the next) and with no question repeated within a generator. The 120 answers are dealt
+into three sets of 40 that are balanced over generator and stratum and never contain the same question
+twice. Stratification oversamples imperfect answers so that disagreements can be observed; agreement
+statistics will therefore describe this sample, not the full answer population.
+
+\textbf{Raters and form.} Each set is a Google Form generated from the packet. Raters give a code and their
+background (passed or taught a university algorithms course) and then grade each answer on the judge's
+three-point scale, with the scale definitions repeated on every page. They may flag a reference answer as
+wrong. They see the question, the reference answers labelled as unverified, and the answer exactly as the
+judges saw it; they never see the system, the condition or any judge's grade. Raters are asked to work
+alone and without AI tools. Responses from raters who report neither passing nor teaching an algorithms
+course will be excluded, and rater codes replaced by pseudonyms before the labels are released.
+
+\textbf{Analysis.} Inter-rater reliability will be Krippendorff's $\alpha$ \citep{krippendorff2011} on the
+ordinal 0/1/2 grades over answers graded by at least two raters (the implementation reproduces the
+published worked example exactly; \texttt{tests/test\_stats.py}). For each judge we will recompute
+$\alpha$ with the judge as one more rater, the quadratic-weighted $\kappa$ between the judge and each rater,
+and the judge's agreement with the human majority on whether an answer is fully correct (ties excluded).
+The sampling and analysis code is released with this version; the sampled answers will be released with
+the grades.
+\fi
 
 \section{Cost and runtime}\label{app:cost}
 \input{generated/cost}

@@ -42,8 +42,8 @@ closed-book, few-shot and random-passage controls, on \NQuestions{} distinct exa
 questions with three generators from three model families, from a 4-bit model that runs on a
 laptop to a large hosted model.
 (3)~Correctness judgments by three LLM judges, none of which ever grades answers from its own
-model family, checked for test--retest consistency and order effects and compared with blinded
-human grades, together with a hand-checked audit of the benchmark's reference answers.
+model family, checked for test--retest consistency and order effects\ifhuman{} and compared with blinded
+human grades\fi, together with a hand-checked audit of the benchmark's reference answers.
 (4)~A metric-validity analysis showing how well lexical scores, a structure heuristic and a
 presentation rubric track judged correctness.\ifarxiv{}
 (5)~A documented correction of v1.\fi
@@ -168,7 +168,7 @@ but we report it so that readers can judge possible answer leakage.
 \node[box=gray!10]   (corp) at (1.5,-1.6) {Open corpus: 3 books,\\ \NChunks{} chunks};
 \node[box=green!10]  (llm)  at (8.2,-2.4) {Generator\\(fixed prompt)};
 \node[box=orange!12] (judge) at (8.2,-4.0) {Blind LLM judge\\(other family)};
-\node[box=orange!12] (hum)  at (4.3,-4.0) {Two more judges,\\human raters};
+\node[box=orange!12] (hum)  at (4.3,-4.0) {\ifhuman Two more judges,\\human raters\else Two more\\LLM judges\fi};
 \draw[arr] (q) -- (norm); \draw[arr] (norm) -- (bm); \draw[arr] (norm) -- (de);
 \draw[arr] (bm) -- (rrf); \draw[arr] (de) -- (rrf); \draw[arr] (rrf) -- (ped);
 \node[draw, dashed, rounded corners=3pt, inner sep=3pt, fit=(bm)(de)] (ret) {};
@@ -284,6 +284,7 @@ each judge's grades. The primary judge also re-grades every answer batch, and a 
 pools, with the items in a new random order, which measures order sensitivity and test--retest
 consistency.
 
+\ifhuman
 \paragraph{Human validation.}
 Independent raters who have passed a university algorithms course grade a blinded sample of
 answers on the judge's 0/1/2 scale. The design was fixed before any human grade was seen
@@ -294,6 +295,14 @@ the reference answers (marked unverified) and one answer, never the system, the 
 judge's grade. We report inter-rater reliability as Krippendorff's $\alpha$ \citep{krippendorff2011},
 the reliability with each judge added as one more rater, and each judge's agreement with the human
 majority.
+\else
+\paragraph{Planned human validation.}
+A blinded grading study by raters who have passed a university algorithms course is planned, and its
+results will be reported in a later version. Its design was fixed before any human grade was collected
+(\cref{app:human}): 40 answers per generator, stratified by the primary judge's grade, dealt into three
+balanced sets of 40, each to be graded by at least two raters who never see the system, the condition or
+any judge's grade. No result in this paper depends on human grades.
+\fi
 
 \paragraph{Automatic scores (RQ3).}
 We score every judged answer against the reference answer(s) with sentence-level BLEU-4 and chrF
@@ -332,7 +341,9 @@ whole questions, because the answers to one question are not independent.
 \begin{itemize}
 \item \textbf{Judge, not ground truth.} Correctness is graded by LLMs. We mitigate known biases
 (judges from families distinct from the generator they grade, blinding, shuffled order), and we report
-agreement between three judges, test--retest consistency and position effects. % HUMAN-LIMITATION: final wording depends on whether human grades are imported
+agreement between three judges, test--retest consistency and position effects.\ifhuman{} % HUMAN-LIMITATION: add the judges' agreement with the human graders.
+\else{} No human has graded the answers yet; a blinded human grading study is planned (\cref{app:human}).
+\fi
 All judges can share a blind spot, so absolute correct rates should be read as judge estimates; paired
 differences between conditions graded by the same judge are less exposed to a constant judge bias.
 \item \textbf{References.} The reference answers were written by \refauthor{} and are
@@ -408,8 +419,12 @@ retrieval, fine-tuned embeddings, knowledge graph and post-processing checks wer
 the evaluated code. V2 implements and ablates hybrid retrieval, math normalization and
 pedagogical reranking, and makes no claim about the others.
 \item \textbf{Corpus description.} The v1 corpus contained the 2nd (2001), not 3rd, edition of
-Cormen et al., and did not contain Sipser's textbook. The counts of slides, problems and
-templates could not be verified. Because the copyrighted files cannot be redistributed, v2 uses
+Cormen et al., and did not contain Sipser's textbook. The problem, proof and worksheet files hold
+312, 156 and 89 one-line prompts without solutions or worked steps, not problems with solutions and
+worked proof templates, and the 847 lecture slides could not be verified (the slide file is one
+682-page PDF of unresolved origin). The only index in the repository holds 32 passages from six
+sample-exam PDFs, so which materials v1's evaluation retrieved from cannot be established. The
+v1 source counts are withdrawn. Because the copyrighted files cannot be redistributed, v2 uses
 the open corpus of \cref{sec:data}.
 \item \textbf{Citations.} Several v1 citations did not support the sentences they were attached to
 (e.g.\ intelligent-tutoring meta-analyses cited for properties of lexical metrics). They are

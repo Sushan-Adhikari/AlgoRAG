@@ -22,8 +22,9 @@ NP-completeness).
 - **Judging**: a blinded LLM judge (gpt-5-mini, a family distinct from every generator) grades
   mathematical correctness (0/1/2), a six-criterion presentation rubric and passage usefulness. Two more
   judges (DeepSeek-V4.1-Flash and Claude Haiku 5.5) re-grade under a rule, enforced in code, that no
-  judge grades its own family's answers; a test-retest re-run and a blinded human-grading protocol
-  (`algorag/human.py`) measure reliability.
+  judge grades its own family's answers; a test-retest re-run measures consistency. A blinded
+  human-grading study (`algorag/human.py`) is prepared, and its results will be added when grading is
+  complete.
 - **Statistics**: paired bootstrap confidence intervals over questions, exact McNemar tests,
   Holm correction for the pre-specified contrasts, Krippendorff's alpha for agreement.
 

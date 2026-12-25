@@ -38,6 +38,10 @@
 \newif\ifanon
 \anonfalse
 \ifanon\arxivfalse\fi
+% \humantrue: report the human grading (needs imported grades and the results text marked
+% HUMAN-LIMITATION); \humanfalse: describe the human validation as planned.
+\newif\ifhuman
+\humanfalse
 \newcommand{\refauthor}{\ifanon the authors\else the author\fi}
 
 \input{generated/macros.tex}
