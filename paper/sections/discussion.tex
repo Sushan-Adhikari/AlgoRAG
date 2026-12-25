@@ -22,7 +22,7 @@ For Gemma~4 E2B, dense passages change the fully-correct rate by \GemmaDiffDense
 drop survives every check we could devise: a second and a third judge, removal of answers that mention
 the passages, and restriction to questions where the passages were judged directly useful. It is not
 explained by truncation or by weak closed-book knowledge, since Mistral, which answers fewer questions
-correctly without retrieval, is not harmed. The examples in \cref{app:examples} suggest how it happens: the small model
+correctly without retrieval, is not harmed. The examples in \appref{app:examples} suggest how it happens: the small model
 anchors on a passage that looks relevant, adopts its framing, notation or a neighbouring result, and
 builds an argument for a slightly different problem. Extraction artifacts in the passages (split table
 columns, flattened formulas) can make this worse. This is a distraction effect of the kind reported for

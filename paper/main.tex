@@ -17,6 +17,8 @@
 \usepackage{xurl}
 \usepackage[colorlinks=true,linkcolor=blue!50!black,citecolor=blue!50!black,urlcolor=blue!50!black]{hyperref}
 \usepackage[capitalise,noabbrev]{cleveref}
+% Appendix references are spelled out: cleveref's appendix detection differs between TeX Live releases.
+\newcommand{\appref}[1]{\hyperref[#1]{Appendix~\ref*{#1}}}
 \setlist{leftmargin=*,itemsep=1pt,topsep=2pt}
 \captionsetup{font=small,labelfont=bf}
 \setlength{\textfloatsep}{8pt plus 2pt minus 2pt}
