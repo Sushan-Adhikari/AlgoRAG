@@ -350,7 +350,7 @@ def write_report(results: dict, cfg: dict, out: Path) -> None:
     for name, body in tables.items():
         (out / f"table_{name}.tex").write_text("% Generated; do not edit.\n" + body + "\n", encoding="utf-8")
     from .figures import draw_all
-    draw_all(results, out)
+    draw_all(results, out, png_dir=Path(__file__).resolve().parents[1] / "docs" / "figures")
 
 
 def _v1_replay(out: Path) -> None:

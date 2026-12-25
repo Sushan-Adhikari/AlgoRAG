@@ -20,6 +20,8 @@ JUDGE_STYLE = {"openai": (INK, "o"), "deepseek": ("#257de0", "s"), "haiku": ("#e
 GENERATOR_ORDER = ["deepseek", "mistral", "gemma"]  # by size, largest first
 CONTROLS = {"closed_book", "closed_book_few_shot", "random_context"}
 MIN_TOPIC_N = 10  # topics with fewer questions are shown in grey, without colour
+README_FIGURES = ("fig_retrieval", "fig_retrieval_effect", "fig_validity")  # also saved as PNG for the README
+_PNG_DIR: list[Path] = []  # set by draw_all while it runs
 BLUES = ["#cce3fd", "#9dc8f7", "#6aabf1", "#338ced", "#2370cd", "#1757ac", "#0e3d7e"]  # sequential ramp
 
 
@@ -60,6 +62,8 @@ def _save(fig, path: Path) -> None:
             break
         fig.set_figwidth(fig.get_figwidth() - (width - target))
     fig.savefig(path, metadata={"CreationDate": None})  # no timestamp: re-running gives identical bytes
+    if _PNG_DIR and path.stem in README_FIGURES:
+        fig.savefig(_PNG_DIR[0] / f"{path.stem}.png", dpi=220, facecolor="white", metadata={"Software": None})
     plt.close(fig)
 
 
@@ -340,5 +344,12 @@ FIGURES = {"fig_retrieval": retrieval, "fig_ablation": ablation, "fig_correctnes
            "fig_judges": judge_confusion}
 
 
-def draw_all(results: dict, out: Path) -> list[str]:
-    return [name for name, draw in FIGURES.items() if draw(results, out / f"{name}.pdf")]
+def draw_all(results: dict, out: Path, png_dir: Path | None = None) -> list[str]:
+    """Draw every figure as a PDF in `out`; with `png_dir`, also write the README figures there as PNG."""
+    if png_dir is not None:
+        png_dir.mkdir(parents=True, exist_ok=True)
+        _PNG_DIR.append(png_dir)
+    try:
+        return [name for name, draw in FIGURES.items() if draw(results, out / f"{name}.pdf")]
+    finally:
+        _PNG_DIR.clear()
